@@ -21,8 +21,8 @@ npm run deploy
 - KV is eventually consistent: a new note can take up to a minute to appear elsewhere.
 - No sign-in yet (step 4 adds it), so anyone with the URL can read and delete notes. Use made-up data only.
 
-## Reflection (write these three yourself)
+## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: I learned that a clear tool name and description help the AI pick the right tool.
+- What was hard and how I got past it: At first Claude saved my note in its own memory, so I changed my settings and tried again until it used my server.
+- What I will learn next on my own: I want to learn how notes are stored in Cloudflare KV.
