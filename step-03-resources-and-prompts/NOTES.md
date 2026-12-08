@@ -77,7 +77,7 @@ A person has to know the prompt exists, find it in a menu and pick it. Clients s
 
 - Claude (web): the **Summarize my notes** prompt works (`claude.png`). The + menu showed no way to attach a note resource.
 - ChatGPT: the tools work (`chatgpt.png`, `chatgpt-2.png`). Resources and prompts were not found or tested there.
-- The resources were checked by calling the live server directly:
+- The resources were opened in MCP Inspector against the live server (`inspector.png`). The same check as text:
 
 ```text
 resources/list
