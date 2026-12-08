@@ -1,6 +1,6 @@
 // Drives the Worker the way a browser and an MCP client do: real sign-up, real
 // OAuth with PKCE, real tokens. Only the client metadata download is faked.
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { expect, vi } from "vitest";
 
 export const BASE = "http://localhost:8787";
@@ -96,11 +96,17 @@ export class Browser {
     return this.post("/api/auth/organization/invite-member", { organizationId, email, role });
   }
 
-  /** The admin invites this person, who accepts. */
+  /** What the operator does by hand, because the server sends no email. */
+  async verifyEmail(): Promise<void> {
+    await env.DB.prepare('UPDATE "user" SET emailVerified = 1 WHERE email = ?').bind(this.email).run();
+  }
+
+  /** The admin invites this person, who accepts once their email is verified. */
   async addTo(admin: Browser, organizationId: string, role = "member"): Promise<void> {
     const invited = await admin.invite(organizationId, this.email, role);
     expect(invited.status).toBe(200);
     const { id } = (await invited.json()) as { id: string };
+    await this.verifyEmail();
     const accepted = await this.post("/api/auth/organization/accept-invitation", { invitationId: id });
     expect(accepted.status).toBe(200);
   }

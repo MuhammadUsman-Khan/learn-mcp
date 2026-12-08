@@ -94,3 +94,15 @@ export async function replaceDocument(
     [orgId, document!.id, JSON.stringify(rows)],
   );
 }
+
+export const MAX_DOCUMENTS = 50;
+
+/** Whether adding a document of this name would pass the company's limit. Replacing never does. */
+export async function documentsFull(query: Query, orgId: string, name: string): Promise<boolean> {
+  const [row] = await query<{ n: number; exists: boolean }>(
+    `SELECT count(*)::int AS n, coalesce(bool_or(name = $2), false) AS exists
+     FROM policy_documents WHERE org_id = $1`,
+    [orgId, name],
+  );
+  return !row!.exists && row!.n >= MAX_DOCUMENTS;
+}

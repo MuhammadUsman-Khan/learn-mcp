@@ -4,7 +4,7 @@ import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt, organization } from "better-auth/plugins";
 import { fetchClientMetadata, isAllowedClientUrl } from "./cimd-fetch";
-import { companyCount, ensureCompany, isAdmin, membershipRole, revokeConnections } from "./identity";
+import { cancelInvitations, companyCount, ensureCompany, isAdmin, membershipRole, revokeConnections } from "./identity";
 
 // No "cloudflare:workers" import here, so the schema CLI can load this file in Node.
 
@@ -26,6 +26,13 @@ function checkName(name: unknown): void {
   if (typeof name !== "string" || !name.trim() || name.length > 80 || /[\r\n]/.test(name)) {
     badRequest("The name must be one line of 1 to 80 characters");
   }
+}
+
+// A member's name is returned to an admin's model, so it may not look like
+// markup or like a "label:" line.
+function checkUserName(name: unknown): void {
+  checkName(name);
+  if (/[<>:]/.test(name as string)) badRequest("The name must not contain <, > or :");
 }
 
 export function authOptions(env: AuthEnv) {
@@ -56,7 +63,7 @@ export function authOptions(env: AuthEnv) {
       }),
     },
     databaseHooks: {
-      user: { create: { before: async (user) => checkName(user.name) } },
+      user: { create: { before: async (user) => checkUserName(user.name) } },
       // Every way of signing in creates a session, so every user gets a company.
       session: {
         create: {
@@ -73,6 +80,10 @@ export function authOptions(env: AuthEnv) {
         organizationLimit: 10,
         invitationLimit: 20,
         disableOrganizationDeletion: true,
+        // This server sends no email, so an address is verified only by the
+        // operator (see NOTES.md). Without this, anyone who signed up with
+        // the invited address and got the link could join.
+        requireEmailVerificationOnInvitation: true,
         // The plugin also knows "owner". This server has only member and admin.
         organizationHooks: {
           // The create endpoint also takes a logo, metadata and any slug, of any
@@ -87,14 +98,18 @@ export function authOptions(env: AuthEnv) {
             }
           },
           // Without this, an old refresh token would work again after a new invitation.
-          afterRemoveMember: async ({ member }) =>
-            revokeConnections(env.DB, member.userId, member.organizationId),
+          // Another pending invitation for their address would let them back in.
+          afterRemoveMember: async ({ member, user }) => {
+            await revokeConnections(env.DB, member.userId, member.organizationId);
+            await cancelInvitations(env.DB, user.email, member.organizationId);
+          },
           beforeCreateInvitation: async ({ invitation }) => {
             if (!ROLES.has(invitation.role)) badRequest("The role must be member or admin");
           },
           // An admin who has since been removed or demoted must not be able to
           // let anyone in (or get back in) with a link made earlier.
-          beforeAcceptInvitation: async ({ invitation }) => {
+          beforeAcceptInvitation: async ({ invitation, user }) => {
+            if (!user.emailVerified) badRequest("Your email address is not verified yet");
             const role = await membershipRole(env.DB, invitation.inviterId, invitation.organizationId);
             if (!role || !isAdmin(role)) badRequest("This invitation is no longer valid");
           },

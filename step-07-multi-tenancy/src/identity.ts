@@ -60,3 +60,11 @@ export async function revokeConnections(db: D1Database, userId: string, orgId: s
     ),
   );
 }
+
+/** Cancels every pending invitation to this company for one address. */
+export async function cancelInvitations(db: D1Database, email: string, orgId: string): Promise<void> {
+  await db
+    .prepare("UPDATE invitation SET status = 'canceled' WHERE organizationId = ? AND lower(email) = lower(?) AND status = 'pending'")
+    .bind(orgId, email)
+    .run();
+}

@@ -9,7 +9,7 @@ import type { Tenant } from "../tenant/context";
 import { tenantKey } from "../tenant/keys";
 import type { Embedder } from "./embed";
 import { DOCUMENT_NAME, LIMITS, passageText, splitRules } from "./passages";
-import { nearestPassages, nearestProducts, replaceDocument, ruleCount, THRESHOLDS } from "./store";
+import { nearestPassages, nearestProducts, replaceDocument, ruleCount, THRESHOLDS, documentsFull, MAX_DOCUMENTS } from "./store";
 
 // Never an abstention: "not covered" and "could not look" must not be confused.
 const SEARCH_DOWN =
@@ -143,18 +143,27 @@ export function registerSearchTools(server: McpServer, ctx: Tenant, embedder: Em
         const message = `Nothing changed yet. ${input.name} already has ${before} rules, and all would be replaced by ${passages.length}. If the user agrees, call again with confirm: true.`;
         return { content: [text(message)], structuredContent: { ...result, saved: false } };
       }
+      const full = `Your company already has ${MAX_DOCUMENTS} policy documents, the most allowed. Replace one by using its name. Nothing was changed.`;
+      // Checked before embedding to save the cost, and again under a lock below.
+      const isFull = await withDatabase(ctx, (query) => documentsFull(query, ctx.orgId, input.name));
+      if (isFull === null) return failed(UNAVAILABLE);
+      if (isFull) return failed(full);
       // A model failure here leaves the old version as it was.
       const vectors = await vectorsFor(passages.map((p) => passageText(input.name, p.content)));
       if (!vectors) return failed("The document could not be indexed. Try again later. Nothing was changed.");
       const saved = await withDatabase(
         ctx,
         async (query) => {
+          // Two additions at once must not both take the last place.
+          await query("SELECT pg_advisory_xact_lock(hashtext($1))", [ctx.orgId]);
+          if (await documentsFull(query, ctx.orgId, input.name)) return "full" as const;
           await replaceDocument(query, ctx.orgId, input.name, passages, vectors);
-          return true;
+          return "saved" as const;
         },
         "write",
       );
       if (!saved) return failed("The change could not be confirmed. Search the policies to check.");
+      if (saved === "full") return failed(full);
       return {
         content: [text(`Saved ${input.name} with ${passages.length} rules.`)],
         structuredContent: { ...result, saved: true },

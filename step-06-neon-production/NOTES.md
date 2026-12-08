@@ -67,6 +67,16 @@ The Worker holds no database connection string: only the Hyperdrive binding. No 
 
 **Did it go through Hyperdrive?** In the Cloudflare dashboard open Hyperdrive, `learn-mcp-step-06`, Metrics: the query count rises after you use a tool, and nothing is served from cache.
 
+## Verify an invited account
+
+The server sends no email, so an invitation can be accepted only by a signed-in user whose email matches and is marked verified. Password sign-ups are never verified, so the operator does it by hand in D1:
+
+```bash
+npx wrangler d1 execute learn-mcp-step-06-auth --remote --command "UPDATE user SET emailVerified = 1 WHERE email = '<address>'"
+```
+
+(Use `--local` for `npm run dev`.) Anyone can register any address first, so verify an account only after confirming that the owner of the address created it.
+
 ## Try in Claude and ChatGPT
 
 For a company seeded from `demo-karachi`:

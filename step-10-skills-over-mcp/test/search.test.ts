@@ -171,6 +171,20 @@ describe("add_policy_document", () => {
     expect(await sql("SELECT 1 FROM policy_documents WHERE org_id = $1 AND name = 'returns.md'", [acme])).toHaveLength(1);
   });
 
+  it("allows 50 documents per company, and still replaces one", async () => {
+    await sql(
+      `INSERT INTO policy_documents (org_id, name)
+       SELECT $1, 'filler-' || i || '.md'
+       FROM generate_series(1, 50 - (SELECT count(*)::int FROM policy_documents WHERE org_id = $1)) AS i`,
+      [acme],
+    );
+    const extra = await add(a, "one-too-many.md", "1. No room.");
+    expect(extra.isError).toBe(true);
+    expect(extra.content[0].text).toContain("50 policy documents");
+    expect((await add(a, "discounts.md", rules("Alpha", 10), true)).structuredContent.saved).toBe(true);
+    await sql("DELETE FROM policy_documents WHERE org_id = $1 AND name LIKE 'filler-%'", [acme]);
+  });
+
   it("refuses a demoted admin on the next call", async () => {
     const dina = await new Browser("search-dina").signUp();
     await dina.addTo(alice, acme, "admin");
