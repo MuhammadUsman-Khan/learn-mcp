@@ -1,0 +1,22 @@
+[
+  {"id":1,"who":"manager","prompt":"How did we do last quarter?","tool":"show_dashboard","args":{},"parts":["kpi","chart"],"connector":true},
+  {"id":2,"who":"manager","prompt":"Show me last quarter's sales forecast.","tool":"show_dashboard","args":{},"parts":["forecast"],"connector":true},
+  {"id":3,"who":"manager","prompt":"Where are our sales heading over the next three months?","tool":"show_dashboard","args":{},"parts":["forecast"],"connector":false},
+  {"id":4,"who":"manager","prompt":"Give me this month's headline numbers compared with last month.","tool":"show_dashboard","args":{},"parts":["kpi"],"connector":false},
+  {"id":5,"who":"manager","prompt":"Show last month's revenue as a number, with the top products charted underneath.","tool":"show_dashboard","args":{},"parts":["kpi","chart"],"connector":false},
+  {"id":6,"who":"manager","prompt":"How was last year, and who were our biggest customers in it?","tool":"show_dashboard","args":{},"parts":["kpi","chart"],"connector":false},
+  {"id":7,"who":"staff","prompt":"Show me this quarter's totals and the latest orders.","tool":"show_dashboard","args":{},"parts":["kpi","table"],"connector":false},
+  {"id":8,"who":"staff","prompt":"Show my pending import and my draft order on one screen.","tool":"show_dashboard","args":{},"parts":["import_status","draft"],"connector":false},
+  {"id":9,"who":"manager","prompt":"Where is the sales report, and what are this year's sales so far?","tool":"show_dashboard","args":{},"parts":["report","kpi"],"connector":false},
+  {"id":10,"who":"staff","prompt":"Open a new order form next to my draft.","tool":"show_dashboard","args":{},"parts":["order_form","draft"],"connector":false},
+  {"id":11,"who":"manager","prompt":"Give me a sales overview: headline numbers, the monthly trend and a forecast.","tool":"show_dashboard","args":{},"parts":["kpi","chart","forecast"],"connector":true},
+  {"id":12,"who":"manager","prompt":"Chart our revenue by month.","tool":"get_sales_summary","args":{"group_by":"month"},"connector":true},
+  {"id":13,"who":"manager","prompt":"Chart our top 5 products.","tool":"get_sales_summary","args":{"group_by":"product","limit":5},"connector":false},
+  {"id":14,"who":"staff","prompt":"List the orders from October 2026.","tool":"list_orders","args":{},"connector":true},
+  {"id":15,"who":"staff","prompt":"I want to type in a new order myself.","tool":"open_order_form","args":{},"connector":false},
+  {"id":16,"who":"manager","prompt":"Build the sales report for the whole of 2025.","tool":"start_sales_report","args":{"year":2025},"connector":false},
+  {"id":17,"who":"staff","prompt":"Did my last CSV import finish?","tool":"get_import_status","args":{},"connector":false},
+  {"id":18,"who":"staff","prompt":"What's in my draft order?","tool":"view_draft","args":{},"connector":false},
+  {"id":19,"who":"manager","prompt":"Which city brings us the most revenue?","tool":"answer_business_question","args":{"question":"revenue_by_city"},"connector":false},
+  {"id":20,"who":"staff","prompt":"What is our returns policy for damaged goods?","tool":"search_sales_policy","args":{},"connector":false}
+]

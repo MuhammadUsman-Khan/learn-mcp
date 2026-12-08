@@ -1,0 +1,109 @@
+# Step 19: every push is tested. A push to main also deploys staging, checks it,
+# and then waits for a person to approve production. The deploy jobs run only
+# when the repository variable STEP19_DEPLOY is "true" (set it after the
+# resources in step-19-deploy-and-test/RELEASE.md exist).
+name: step-19
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-19-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_PG_URL: postgresql://postgres:ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-19-deploy-and-test/package-lock.json
+      - run: bash scripts/check-architecture.sh
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval:retrieval
+        env:
+          EMBEDDER: test
+
+  staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STEP19_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency: step-19-staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-19-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate:staging
+      - run: npm run deploy:staging -- --message "$GITHUB_SHA"
+
+  # The release gate. If a token has expired, replace the secret and re-run this job.
+  verify-staging:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      EVAL_MCP_URL: https://learn-mcp-step-19-staging.muhammadusman-khan.workers.dev/mcp
+      EVAL_MCP_TOKEN: ${{ secrets.EVAL_MCP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Neither script needs a package, so nothing is installed beside the keys.
+      - run: node scripts/staging-isolation.ts
+        env:
+          ISOLATION_TOKEN_B: ${{ secrets.ISOLATION_TOKEN_B }}
+          ISOLATION_CUSTOMER_A: ${{ vars.ISOLATION_CUSTOMER_A }}
+          ISOLATION_CUSTOMER_B: ${{ vars.ISOLATION_CUSTOMER_B }}
+      - run: node evals/tools.ts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  # Manual approval: add required reviewers to the "production" environment.
+  # Without them this job runs at once.
+  production:
+    needs: verify-staging
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: step-19-production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-19-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run deploy:production -- --message "$GITHUB_SHA"
