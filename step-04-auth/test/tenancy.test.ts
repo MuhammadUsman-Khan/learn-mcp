@@ -1,0 +1,240 @@
+// The cross-tenant suite: two companies, and nothing of one reaches the other.
+import { env } from "cloudflare:workers";
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  Browser,
+  callTool,
+  claimsOf,
+  createNote,
+  listIds,
+  mcpRequest,
+  mockClientMetadata,
+  rpc,
+  type Tokens,
+} from "./helpers";
+
+// Acme: alice (admin), amir (member). Beta: bilal (admin). carol is a member of both.
+let alice: Browser, amir: Browser, bilal: Browser, carol: Browser;
+let acme: string, beta: string;
+let aliceT: Tokens, amirT: Tokens, bilalT: Tokens, carolAcme: Tokens, carolBeta: Tokens;
+let aliceNote: string;
+
+beforeAll(async () => {
+  mockClientMetadata();
+  alice = await new Browser("alice").signUp();
+  amir = await new Browser("amir").signUp();
+  bilal = await new Browser("bilal").signUp();
+  carol = await new Browser("carol").signUp();
+  acme = await alice.createCompany("Acme");
+  beta = await bilal.createCompany("Beta");
+  await amir.addTo(alice, acme);
+  await carol.addTo(alice, acme);
+  await carol.addTo(bilal, beta);
+  aliceT = await alice.connect(acme);
+  amirT = await amir.connect(acme);
+  bilalT = await bilal.connect(beta);
+  carolAcme = await carol.connect(acme);
+  carolBeta = await carol.connect(beta);
+  aliceNote = await createNote(aliceT, "Acme secret");
+});
+
+async function cannotReach(who: Tokens, id: string) {
+  expect(await listIds(who)).not.toContain(id);
+  expect((await callTool(who, "get_note", { id })).result.isError).toBe(true);
+  expect((await callTool(who, "delete_note", { id })).result.isError).toBe(true);
+  const uri = `note://${id}`;
+  expect((await rpc(who, "resources/read", { uri }, uri)).error.message).toContain("not found");
+  const listed = (await rpc(who, "resources/list")).result.resources;
+  expect(listed.map((r: any) => r.uri)).not.toContain(uri);
+}
+
+describe("notes stay with their company and owner", () => {
+  it("stores the key as org:<orgId>:user:<userId>:note:<noteId>, from the token", async () => {
+    expect(claimsOf(aliceT.access_token).org_id).toBe(acme);
+    const keys = (await env.NOTES.list()).keys.map((k) => k.name);
+    expect(keys).toContain(`org:${acme}:user:${alice.userId}:note:${aliceNote}`);
+  });
+
+  it("hides a note from another company", async () => {
+    await cannotReach(bilalT, aliceNote);
+    expect(await listIds(aliceT)).toContain(aliceNote);
+  });
+
+  it("hides a note from a colleague in the same company", async () => {
+    await cannotReach(amirT, aliceNote);
+  });
+
+  it("keeps one person's two companies apart", async () => {
+    const id = await createNote(carolAcme, "Carol at Acme");
+    await cannotReach(carolBeta, id);
+    expect(await listIds(carolAcme)).toContain(id);
+  });
+
+  it("ignores a company or user id slipped into the arguments", async () => {
+    const slipped = { orgId: acme, userId: alice.userId };
+    expect(JSON.stringify(await callTool(bilalT, "list_notes", slipped))).not.toContain("Acme secret");
+    const read = await callTool(bilalT, "get_note", { id: aliceNote, ...slipped });
+    expect(JSON.stringify(read)).not.toContain("Acme secret");
+  });
+
+  it("gives nothing away for a cursor from another company", async () => {
+    await createNote(aliceT, "Second Acme note");
+    const first = await callTool(aliceT, "list_notes", { limit: 1 });
+    const cursor = first.result.structuredContent.nextCursor;
+    expect(cursor).toBeTruthy();
+    const forged = btoa(`org:${acme}:user:${alice.userId}:note:`);
+    for (const value of [cursor, forged]) {
+      const reply = await callTool(bilalT, "list_notes", { cursor: value });
+      expect(JSON.stringify(reply)).not.toContain("Acme");
+    }
+  });
+});
+
+describe("list_company_members", () => {
+  const emails = async (who: Tokens): Promise<string[]> =>
+    (await callTool(who, "list_company_members")).result.structuredContent.members.map((m: any) => m.email);
+
+  it("gives an admin their own company only", async () => {
+    expect((await emails(aliceT)).sort()).toEqual([alice.email, amir.email, carol.email].sort());
+    expect((await emails(bilalT)).sort()).toEqual([bilal.email, carol.email].sort());
+  });
+
+  it("refuses a member with a 403-style error, even when called by name", async () => {
+    for (const tokens of [amirT, carolAcme, carolBeta]) {
+      const reply = await callTool(tokens, "list_company_members");
+      expect(reply.result.isError).toBe(true);
+      expect(reply.result.content[0].text).toContain("403");
+      expect(JSON.stringify(reply)).not.toContain("@example.com");
+    }
+  });
+});
+
+describe("the web endpoints cannot cross companies", () => {
+  const data = async (who: Browser, org: string) =>
+    (await who.call(`/company/data?org=${org}`)).json() as Promise<any>;
+
+  it("refuses to choose, invite into or change a company you are not in", async () => {
+    const chosen = await bilal.post("/api/auth/organization/set-active", { organizationId: acme });
+    expect(chosen.status).toBe(403);
+    expect((await bilal.invite(acme, "x@example.com", "admin")).status).toBeGreaterThanOrEqual(400);
+    const target = (await data(alice, acme)).members.find((m: any) => m.email === amir.email);
+    // Bilal is an admin, but of Beta: an Acme member id must not work with either company id.
+    for (const organizationId of [acme, beta]) {
+      const role = await bilal.post("/api/auth/organization/update-member-role", {
+        organizationId,
+        memberId: target.id,
+        role: "admin",
+      });
+      expect(role.status).toBeGreaterThanOrEqual(400);
+      const removed = await bilal.post("/api/auth/organization/remove-member", {
+        organizationId,
+        memberIdOrEmail: target.id,
+      });
+      expect(removed.status).toBeGreaterThanOrEqual(400);
+    }
+    expect((await data(alice, acme)).members.find((m: any) => m.id === target.id).role).toBe("member");
+  });
+
+  it("shows members to that company's admin only", async () => {
+    expect((await data(bilal, acme)).members).toBeNull();
+    expect((await data(amir, acme)).members).toBeNull();
+    expect((await data(alice, acme)).members).toHaveLength(3);
+    expect((await new Browser("nobody").call(`/company/data?org=${acme}`)).status).toBe(401);
+  });
+
+  // Several of these would hand out invitation ids or member lists.
+  it("does not expose the Better Auth endpoints it does not use", async () => {
+    for (const path of [
+      "organization/list-invitations",
+      "organization/list-user-invitations",
+      "organization/get-full-organization",
+      "organization/list-members",
+      "organization/get-invitation",
+      "oauth2/get-clients",
+      "oauth2/get-consents",
+      "token",
+    ]) {
+      expect((await amir.call(`/api/auth/${path}?organizationId=${acme}`)).status, path).toBe(404);
+    }
+    for (const path of [
+      "organization/delete",
+      "organization/update",
+      "organization/add-member",
+      "update-session",
+      "oauth2/create-client",
+    ]) {
+      expect((await alice.post(`/api/auth/${path}`, {})).status, path).toBe(404);
+    }
+  });
+
+  it("lets only an admin invite, only the invited email accept, and only known roles", async () => {
+    expect((await amir.invite(acme, "x@example.com", "admin")).status).toBe(403);
+    expect((await alice.invite(acme, "y@example.com", "owner")).status).toBe(400);
+    const invited = await alice.invite(acme, "expected@example.com", "admin");
+    const { id } = (await invited.json()) as { id: string };
+    const stolen = await bilal.post("/api/auth/organization/accept-invitation", { invitationId: id });
+    expect(stolen.status).toBe(403);
+    expect((await bilal.companies()).map((c) => c.id)).not.toContain(acme);
+  });
+});
+
+describe("role and membership are read on every request", () => {
+  it("cancels the invitations of an admin who has been removed", async () => {
+    const gus = await new Browser("gus").signUp();
+    await gus.addTo(alice, acme, "admin");
+    // Before leaving, Gus invites a second account of his own as admin.
+    const other = await new Browser("gus-other").signUp();
+    const { id } = (await (await gus.invite(acme, other.email, "admin")).json()) as { id: string };
+    await alice.post("/api/auth/organization/remove-member", { organizationId: acme, memberIdOrEmail: gus.email });
+    const accepted = await other.post("/api/auth/organization/accept-invitation", { invitationId: id });
+    expect(accepted.status).toBe(400);
+    expect((await other.companies()).map((c) => c.id)).not.toContain(acme);
+  });
+
+  it("applies a demotion on the next call", async () => {
+    const dina = await new Browser("dina").signUp();
+    await dina.addTo(alice, acme, "admin");
+    const tokens = await dina.connect(acme);
+    expect((await callTool(tokens, "list_company_members")).result.isError).toBeFalsy();
+    await env.DB.prepare("UPDATE member SET role = 'member' WHERE userId = ? AND organizationId = ?")
+      .bind(dina.userId, acme)
+      .run();
+    expect((await callTool(tokens, "list_company_members")).result.isError).toBe(true);
+  });
+
+  it("shuts out a removed member: no calls, no refresh, no way back in", async () => {
+    const eve = await new Browser("eve").signUp();
+    await eve.addTo(alice, acme);
+    const tokens = await eve.connect(acme);
+    await createNote(tokens, "Eve at Acme");
+    const refreshed = await eve.refresh(tokens);
+    expect(refreshed.status).toBe(200);
+    const next = (await refreshed.json()) as Tokens;
+    // A refresh keeps the company the connection was made for.
+    expect(claimsOf(next.access_token).org_id).toBe(acme);
+
+    const removed = await alice.post("/api/auth/organization/remove-member", {
+      organizationId: acme,
+      memberIdOrEmail: eve.email,
+    });
+    expect(removed.status).toBe(200);
+
+    const refused = await mcpRequest(next.access_token, "tools/list");
+    expect(refused.status).toBe(401);
+    expect(refused.headers.get("www-authenticate")).toContain("resource_metadata");
+    expect((await eve.refresh(next)).status).toBe(400);
+    const chosen = await eve.post("/api/auth/organization/set-active", { organizationId: acme });
+    expect(chosen.status).toBe(403);
+    const again = await eve.connect((await eve.companies())[0]!.id);
+    expect(claimsOf(again.access_token).org_id).not.toBe(acme);
+  });
+
+  it("does not put someone back into a personal company they were removed from", async () => {
+    const fay = await new Browser("fay").signUp();
+    const personal = (await fay.companies())[0]!.id;
+    await env.DB.prepare("DELETE FROM member WHERE userId = ?").bind(fay.userId).run();
+    const again = await fay.post("/api/auth/sign-in/email", { email: fay.email, password: "password-1234" });
+    expect(again.status).toBe(200);
+    expect((await fay.companies()).map((c) => c.id)).not.toContain(personal);
+  });
+});

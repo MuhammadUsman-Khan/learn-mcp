@@ -1,0 +1,157 @@
+import { cimd } from "@better-auth/cimd";
+import { mcp } from "@better-auth/mcp";
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { jwt, organization } from "better-auth/plugins";
+import { fetchClientMetadata, isAllowedClientUrl } from "./cimd-fetch";
+import { companyCount, ensureCompany, isAdmin, membershipRole } from "./identity";
+
+// No "cloudflare:workers" import here, so the schema CLI can load this file in Node.
+
+export type AuthEnv = { DB: D1Database; BETTER_AUTH_URL: string; BETTER_AUTH_SECRET: string };
+
+export const issuerOf = (url: string) => `${url}/api/auth`;
+export const resourceOf = (url: string) => `${url}/mcp`;
+export const ORG_CLAIM = "org_id";
+export const SCOPE = "notes";
+
+const ROLES = new Set(["member", "admin"]);
+
+function badRequest(message: string): never {
+  throw new APIError("BAD_REQUEST", { message });
+}
+
+// Names are shown to other people and returned to the model, so keep them short.
+function checkName(name: unknown): void {
+  if (typeof name !== "string" || !name.trim() || name.length > 80 || /[\r\n]/.test(name)) {
+    badRequest("The name must be one line of 1 to 80 characters");
+  }
+}
+
+export function authOptions(env: AuthEnv) {
+  return {
+    // Fixed, never taken from the request's Host header.
+    baseURL: env.BETTER_AUTH_URL,
+    secret: env.BETTER_AUTH_SECRET,
+    database: env.DB, // D1 is detected natively
+    emailAndPassword: { enabled: true },
+    // The jwt plugin's /token signs session JWTs with the same key. Not needed.
+    disabledPaths: ["/token"],
+    // In the database, because Worker isolates do not share memory.
+    rateLimit: { enabled: true, storage: "database" },
+    advanced: {
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      // CSRF protection. Set explicitly: Better Auth turns it off under test runners.
+      disableOriginCheck: false,
+      disableCSRFCheck: false,
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        // Open registration must not hand the server URLs to call later (SSRF).
+        if (ctx.path === "/oauth2/register") {
+          for (const field of ["jwks", "jwks_uri", "backchannel_logout_uri"]) {
+            if (ctx.body?.[field] !== undefined) badRequest(`${field} is not accepted`);
+          }
+        }
+      }),
+    },
+    databaseHooks: {
+      user: { create: { before: async (user) => checkName(user.name) } },
+      // Every way of signing in creates a session, so every user gets a company.
+      session: {
+        create: {
+          before: async (session) => {
+            const orgId = await ensureCompany(env.DB, session.userId);
+            return { data: { ...session, activeOrganizationId: orgId } };
+          },
+        },
+      },
+    },
+    plugins: [
+      organization({
+        creatorRole: "admin",
+        organizationLimit: 10,
+        invitationLimit: 20,
+        disableOrganizationDeletion: true,
+        // The plugin also knows "owner". This server has only member and admin.
+        organizationHooks: {
+          beforeCreateOrganization: async ({ organization }) => checkName(organization.name),
+          beforeCreateInvitation: async ({ invitation }) => {
+            if (!ROLES.has(invitation.role)) badRequest("The role must be member or admin");
+          },
+          // An admin who has since been removed or demoted must not be able to
+          // let anyone in (or get back in) with a link made earlier.
+          beforeAcceptInvitation: async ({ invitation }) => {
+            const role = await membershipRole(env.DB, invitation.inviterId, invitation.organizationId);
+            if (!role || !isAdmin(role)) badRequest("This invitation is no longer valid");
+          },
+          beforeUpdateMemberRole: async ({ newRole }) => {
+            if (!ROLES.has(newRole)) badRequest("The role must be member or admin");
+          },
+        },
+      }),
+      jwt({ disableSettingJwtHeader: true }),
+      mcp({
+        resource: resourceOf(env.BETTER_AUTH_URL), // tokens are only valid for /mcp
+        loginPage: "/sign-in",
+        consentPage: "/consent",
+        grantTypes: ["authorization_code", "refresh_token"], // no machine-only tokens
+        scopes: ["offline_access", SCOPE],
+        // Fallback for clients without CIMD (such as the MCP Inspector).
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        clientRegistrationDefaultApplicationType: "infer",
+        clientRegistrationDefaultScopes: [SCOPE, "offline_access"],
+        postLogin: {
+          page: "/select-company",
+          // Show the picker when there is a real choice, or the remembered one is stale.
+          shouldRedirect: async ({ user, session, isContinuation }) => {
+            if (isContinuation) return false; // consentReferenceId still checks membership
+            const active = session.activeOrganizationId as string | undefined;
+            const stale = !active || !(await membershipRole(env.DB, user.id, active));
+            return stale || (await companyCount(env.DB, user.id)) > 1;
+          },
+          // Binds the consent, the code and the refresh token to one company.
+          consentReferenceId: async ({ user, session }) => {
+            const orgId = session.activeOrganizationId as string | undefined;
+            if (!orgId || !(await membershipRole(env.DB, user.id, orgId))) {
+              throw new APIError("BAD_REQUEST", {
+                error: "invalid_request",
+                error_description: "Choose a company you belong to",
+              });
+            }
+            return orgId;
+          },
+        },
+        // Runs at every issue and refresh, so a removed member cannot refresh.
+        customAccessTokenClaims: async ({ user, referenceId }) => {
+          if (!user || !referenceId || !(await membershipRole(env.DB, user.id, referenceId))) {
+            throw new APIError("BAD_REQUEST", {
+              error: "invalid_grant",
+              error_description: "No longer a member of this company",
+            });
+          }
+          return { [ORG_CLAIM]: referenceId };
+        },
+      }),
+      cimd({
+        fetchClientMetadataResource: fetchClientMetadata,
+        isMetadataDocumentUrlAllowed: isAllowedClientUrl,
+        metadataProfile: "mcp-2026-07-28",
+      }),
+    ],
+  } satisfies BetterAuthOptions;
+}
+
+const createAuth = (env: AuthEnv) => betterAuth(authOptions(env));
+let instance: ReturnType<typeof createAuth> | undefined;
+
+// Configuration only, no request data, so one copy per isolate is safe.
+export function getAuth(env: AuthEnv) {
+  // Without this, Better Auth can fall back to a publicly known default secret.
+  const secret = env.BETTER_AUTH_SECRET;
+  if (!secret || secret.length < 32 || secret.startsWith("replace-")) {
+    throw new Error("Set BETTER_AUTH_SECRET to a random value of at least 32 characters");
+  }
+  return (instance ??= createAuth(env));
+}

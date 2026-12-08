@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  // Outbound fetches (client metadata documents) can only go out the public way.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Without this the bundle holds two copies of Zod and the Worker fails to start.
+  "alias": { "zod/v4": "zod" },
+  "observability": { "enabled": true },
+  // The public origin. It becomes the token issuer and audience, so no trailing slash.
+  // .dev.vars overrides it with http://localhost:8787 for local work.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-04.muhammadusman-khan.workers.dev" },
+  // Create it with: npx wrangler kv namespace create learn-mcp-step-04-notes
+  "kv_namespaces": [{ "binding": "NOTES", "id": "fa4ef010203a4efc8c2993e8ffd2a71c" }],
+  // Create it with: npx wrangler d1 create learn-mcp-step-04-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "105087ab-5650-4fbc-89f0-8f96ee4d6d2d",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
