@@ -170,5 +170,6 @@ The expected figures are for a company seeded from `demo-karachi`.
 
 ## Reflection
 
-
-
+- What I learned: I learned why sales data is split into separate tables instead of one big spreadsheet.
+- What was hard and how I got past it: The database words like "normal form" were new to me, so I compared the answers with the old spreadsheet example.
+- What I will learn next on my own: I want to learn how to write a SQL query that joins two tables.
