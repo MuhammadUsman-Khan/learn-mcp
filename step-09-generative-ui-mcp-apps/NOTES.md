@@ -116,5 +116,6 @@ Also needed: the tag `step-09-done` and the form entry.
 
 ## Reflection
 
-
-
+- What I learned: I learned that a tool can show a table, chart or form inside the chat, not only text.
+- What was hard and how I got past it: The order form only saves after I submit it, so at first I was unsure whether my order was stored. Seeing it appear in the orders list confirmed it.
+- What I will learn next on my own: I want to learn how a widget gets its data from the server.
