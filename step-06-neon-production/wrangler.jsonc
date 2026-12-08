@@ -17,12 +17,12 @@
     {
       "binding": "DB",
       "database_name": "learn-mcp-step-06-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c51493dd-ff1c-4dc1-9978-f414cff24420",
       "migrations_dir": "migrations"
     }
   ],
   // Neon, through Hyperdrive, signing in as stockroom_app. Query caching must be
   // off. Create it with: npm run db:hyperdrive
   // For `npm run dev` the local address comes from .env, never from this file.
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }]
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "114e623b36f14567a616481d96600a8b" }]
 }
