@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  // Outbound fetches (client metadata documents) can only go out the public way.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Without this the bundle holds two copies of Zod and the Worker fails to start.
+  "alias": { "zod/v4": "zod" },
+  "observability": { "enabled": true },
+  // The public origin. It becomes the token issuer and audience, so no trailing slash.
+  // .dev.vars overrides it with http://localhost:8787 for local work.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-06.muhammadusman-khan.workers.dev" },
+  // Sign-in data only. Business data is in Neon.
+  // Create it with: npx wrangler d1 create learn-mcp-step-06-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Neon, through Hyperdrive, signing in as stockroom_app. Query caching must be
+  // off. Create it with: npm run db:hyperdrive
+  // For `npm run dev` the local address comes from .env, never from this file.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }]
+}
