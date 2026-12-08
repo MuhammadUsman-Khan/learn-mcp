@@ -1,0 +1,27 @@
+Live MCP URL: https://learn-mcp-step-01.learn-mcp-step-02.workers.dev/mcp
+
+# Step 01: Hello World
+
+A stateless remote MCP server on Cloudflare Workers with two read-only tools: `greet` and `get_time`.
+
+## Run, test, deploy
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run dev       # http://localhost:8787/mcp
+npx wrangler login
+npm run deploy
+```
+
+## Choices
+
+- A new `McpServer` is built for every request, so callers never share state.
+- `get_time` answers an unknown time zone with a tool error that says how to fix it.
+
+## Reflection (write these three yourself)
+
+- What I learned:
+- What was hard and how I got past it:
+- What I will learn next on my own:
