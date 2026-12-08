@@ -82,5 +82,6 @@ Make a secret with `node -e "console.log(require('crypto').randomBytes(32).toStr
 
 ## Reflection
 
-
-
+- What I learned: I learned how sign-in and companies keep each user's data separate.
+- What was hard and how I got past it: Making two companies and testing them in different browser windows was confusing, so I used a private window for the second one.
+- What I will learn next on my own: I want to understand how the token tells the server which company I am in.
