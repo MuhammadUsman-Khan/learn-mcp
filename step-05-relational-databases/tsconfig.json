@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    // Node runs the scripts as they are, so their imports name the .ts file.
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types"]
+  },
+  "include": ["src", "test", "db", "scripts", "auth.cli.ts", "vitest.config.ts"]
+}
