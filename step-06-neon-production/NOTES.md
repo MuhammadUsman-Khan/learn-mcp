@@ -131,5 +131,6 @@ The third bug is the one the normal matrix cannot see, because row-level securit
 
 ## Reflection
 
-
-
+- What I learned: I learned how the database itself stops one company from seeing another company's rows.
+- What was hard and how I got past it: Following several steps in a row, like paging and then recording an order, was confusing at first, so I sent them one at a time.
+- What I will learn next on my own: I want to understand what row-level security does in simple SQL.
