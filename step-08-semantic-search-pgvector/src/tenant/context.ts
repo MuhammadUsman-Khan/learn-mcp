@@ -1,0 +1,42 @@
+// One tenant context per request: who is calling, for which company, with what
+// role, and where that company's data lives. The company comes from the verified
+// token, the role from the member table, the tier from the registry. Nothing
+// comes from what the model sends.
+import { z } from "zod";
+import { BINDINGS } from "../../db/databases";
+import { Identity, membershipRole } from "../identity";
+import { connectionStringFor, placementOf, type Databases } from "./router";
+
+const Resolved = Identity.extend({
+  tier: z.enum(["shared", "enterprise"]),
+  database: z.enum(BINDINGS),
+  requestId: z.uuid(),
+});
+export type Resolved = z.infer<typeof Resolved>;
+
+/** What every handler gets. Handlers never branch on tier or database. */
+export type Tenant = Resolved & { connectionString: string };
+
+/** Null if the user is not in the company right now. Throws if the registry cannot be read. */
+export async function resolveTenant(
+  env: Databases & { DB: D1Database },
+  userId: string,
+  orgId: string,
+): Promise<Resolved | null> {
+  // Read on every request, so removal and demotion act on the next call.
+  const role = await membershipRole(env.DB, userId, orgId);
+  if (!role) return null;
+  return Resolved.parse({
+    userId,
+    orgId,
+    role,
+    requestId: crypto.randomUUID(),
+    ...(await placementOf(env, orgId)),
+  });
+}
+
+/** Turns what the gate passed along into the context. Throws if a request skipped the gate. */
+export function openTenant(env: Databases, passed: unknown): Tenant {
+  const resolved = Resolved.parse(passed);
+  return { ...resolved, connectionString: connectionStringFor(env, resolved.database) };
+}

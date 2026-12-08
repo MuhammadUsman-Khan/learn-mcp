@@ -1,0 +1,7 @@
+.env
+.env.*
+# The repo root ignores .env.*, which would also hide this placeholder file.
+!.env.neon.example
+
+# Workers AI token for the embed script.
+embed.env
