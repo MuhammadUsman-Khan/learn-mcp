@@ -73,6 +73,26 @@ A person has to know the prompt exists, find it in a menu and pick it. Clients s
 - **Note text is untrusted.** The prompt tells the model to treat it as information, not instructions. That lowers the risk but does not remove it.
 - **No sign-in yet** (step 4), so anyone with the URL can read and delete notes. Use made-up data only.
 
+## Client support, checked 8 December 2026
+
+- Claude (web): the **Summarize my notes** prompt works (`claude.png`). The + menu showed no way to attach a note resource.
+- ChatGPT: the tools work (`chatgpt.png`, `chatgpt-2.png`). Resources and prompts were not found or tested there.
+- The resources were checked by calling the live server directly:
+
+```text
+resources/list
+  note://13e8276c-628a-4b07-8d49-a50e2af1c0e3  Karachi Foods: Ali wants the price list by Friday
+  note://3e291dd7-ba60-4d86-a000-33ae2f7c901b  Lahore Traders: Shelf stock low, follow up next week
+
+resources/read note://13e8276c-628a-4b07-8d49-a50e2af1c0e3
+Ali wants the price list by Friday
+Customer: Karachi Foods
+Category: call
+Created: 2026-12-08T06:54:05.632Z
+
+I called Ali at Karachi Foods. He wants the price list by Friday (11 December 2026).
+```
+
 ## Reflection
 
 
