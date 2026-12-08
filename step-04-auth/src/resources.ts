@@ -24,6 +24,8 @@ async function listNoteResources(kv: KVNamespace, who: Identity) {
       uri: noteUri(n.id),
       // The customer comes first, so a rep can pick out one account's notes.
       name: `${n.customer}: ${n.title}`,
+      // Without its own title, every note shows the template title "Account note".
+      title: `${n.customer}: ${n.title}`,
       description: `${n.category} note, ${n.createdAt.slice(0, 10)}`,
       mimeType: "text/plain",
     })),
