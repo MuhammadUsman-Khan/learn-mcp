@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "learn-mcp-step-07-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "82088eb2-10d9-44f8-b5f1-44a93068f64c",
       "migrations_dir": "migrations"
     }
   ],
@@ -27,10 +27,10 @@
   // Create both with: npm run db:hyperdrive
   // For `npm run dev` the local addresses come from .env, never from this file.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
-    { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000001" }
+    { "binding": "HYPERDRIVE", "id": "1a3d509ff9ba4fc288886608bf774e85" },
+    { "binding": "HYPERDRIVE_ENT1", "id": "6a8c43ce84014e1ebeaeed1ccc4c6b45" }
   ],
   // A cache of company settings. Every key starts with the company.
   // Create it with: npx wrangler kv namespace create learn-mcp-step-07-settings
-  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }]
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "a7dc8c7a00ae4a7c8df06f04315d88ce" }]
 }
