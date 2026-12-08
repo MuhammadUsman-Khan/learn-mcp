@@ -95,5 +95,6 @@ I called Ali at Karachi Foods. He wants the price list by Friday (11 December 20
 
 ## Reflection
 
-
-
+- What I learned: I learned that tools, resources and prompts are used in different ways.
+- What was hard and how I got past it: The summary prompt failed to attach because of an empty tag, and we fixed it.
+- What I will learn next on my own: I want to learn when to use a resource instead of a tool.
