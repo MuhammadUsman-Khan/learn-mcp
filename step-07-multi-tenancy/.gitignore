@@ -1,0 +1,4 @@
+.env
+.env.*
+# The repo root ignores .env.*, which would also hide this placeholder file.
+!.env.neon.example
