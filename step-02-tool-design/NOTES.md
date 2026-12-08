@@ -1,4 +1,4 @@
-Live MCP URL: https://learn-mcp-step-02.learn-mcp-step-02.workers.dev/mcp
+Live MCP URL: https://learn-mcp-step-02.muhammadusman-khan.workers.dev/mcp
 
 # Step 02: Designing Good Tools
 

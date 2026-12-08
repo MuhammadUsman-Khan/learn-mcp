@@ -1,4 +1,4 @@
-Live MCP URL: https://learn-mcp-step-01.learn-mcp-step-02.workers.dev/mcp
+Live MCP URL: https://learn-mcp-step-01.muhammadusman-khan.workers.dev/mcp
 
 # Step 01: Hello World
 
