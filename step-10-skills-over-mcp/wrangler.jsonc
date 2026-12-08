@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "learn-mcp-step-10-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "60ac77a7-4162-44e9-85cf-91715f126959",
       "migrations_dir": "migrations"
     }
   ],
@@ -29,13 +29,13 @@
   // Create both with: npm run db:hyperdrive
   // For `npm run dev` the local addresses come from .env, never from this file.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
-    { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000001" }
+    { "binding": "HYPERDRIVE", "id": "8a35e1f4ad2d4e7ebf249d6c060676b3" },
+    { "binding": "HYPERDRIVE_ENT1", "id": "f8e5a0c6b81c4cd69c3380e3572d005a" }
   ],
   // Workers AI, for bge-m3 embeddings. It has no local simulation: "remote"
   // makes `npm run dev` call the real model. Tests turn remote bindings off.
   "ai": { "binding": "AI", "remote": true },
   // A cache of company settings. Every key starts with the company.
   // Create it with: npx wrangler kv namespace create learn-mcp-step-10-settings
-  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }]
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "16318f3e057c42d59e76921094f4df49" }]
 }
