@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-10",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  // Outbound fetches (client metadata documents) can only go out the public way.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Without this the bundle holds two copies of Zod and the Worker fails to start.
+  "alias": { "zod/v4": "zod" },
+  // The skill files are bundled into the Worker as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": { "enabled": true },
+  // The public origin. It becomes the token issuer and audience, so no trailing slash.
+  // .dev.vars overrides it with http://localhost:8787 for local work.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-10.muhammadusman-khan.workers.dev" },
+  // Sign-in data only. Business data is in Neon.
+  // Create it with: npx wrangler d1 create learn-mcp-step-10-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-10-auth",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Neon, through Hyperdrive, signing in as stockroom_app. Query caching must be
+  // off. One config per database: HYPERDRIVE is the shared one, HYPERDRIVE_ENT1
+  // the enterprise company's own. The list is in db/databases.ts.
+  // Create both with: npm run db:hyperdrive
+  // For `npm run dev` the local addresses come from .env, never from this file.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
+    { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000001" }
+  ],
+  // Workers AI, for bge-m3 embeddings. It has no local simulation: "remote"
+  // makes `npm run dev` call the real model. Tests turn remote bindings off.
+  "ai": { "binding": "AI", "remote": true },
+  // A cache of company settings. Every key starts with the company.
+  // Create it with: npx wrangler kv namespace create learn-mcp-step-10-settings
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }]
+}

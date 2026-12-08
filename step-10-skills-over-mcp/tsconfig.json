@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    // The tests render two of the screens' views.
+    "jsx": "react-jsx",
+    // Node runs the scripts as they are, so their imports name the .ts file.
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types", "vite/client"]
+  },
+  "include": ["src", "test", "db", "scripts", "evals", "auth.cli.ts", "vitest.config.ts"]
+}
