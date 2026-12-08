@@ -238,3 +238,74 @@ describe("role and membership are read on every request", () => {
     expect((await fay.companies()).map((c) => c.id)).not.toContain(personal);
   });
 });
+
+describe("removal, invitations and new companies", () => {
+  const remove = (email: string) =>
+    alice.post("/api/auth/organization/remove-member", { organizationId: acme, memberIdOrEmail: email });
+  const data = async (who: Browser, org: string) =>
+    (await who.call(`/company/data?org=${org}`)).json() as Promise<any>;
+  const grants = async (userId: string, org: string) => {
+    const counts: number[] = [];
+    for (const table of ["oauthRefreshToken", "oauthAccessToken", "oauthConsent"]) {
+      const row = await env.DB.prepare(`SELECT count(*) AS n FROM ${table} WHERE userId = ? AND referenceId = ?`)
+        .bind(userId, org)
+        .first<{ n: number }>();
+      counts.push(row!.n);
+    }
+    return counts;
+  };
+
+  it("does not revive a removed member's refresh token after a new invitation", async () => {
+    const hal = await new Browser("hal").signUp();
+    await hal.addTo(alice, acme);
+    await hal.addTo(bilal, beta);
+    const old = await hal.connect(acme);
+    const other = await hal.connect(beta);
+    expect((await remove(hal.email)).status).toBe(200);
+    expect(await grants(hal.userId, acme)).toEqual([0, 0, 0]);
+
+    await hal.addTo(alice, acme);
+    expect((await hal.refresh(old)).status).toBe(400);
+    // The other company's connection is untouched, and a new connection works.
+    expect((await hal.refresh(other)).status).toBe(200);
+    expect(claimsOf((await hal.connect(acme)).access_token).org_id).toBe(acme);
+  });
+
+  it("lets only that company's admin see and cancel a pending invitation", async () => {
+    const ivy = await new Browser("ivy").signUp();
+    const { id } = (await (await alice.invite(acme, ivy.email)).json()) as { id: string };
+    expect((await data(alice, acme)).invitations).toContainEqual({ id, email: ivy.email, role: "member" });
+    for (const [who, org] of [[amir, acme], [bilal, acme], [bilal, beta], [carol, acme], [ivy, acme]] as const) {
+      expect(JSON.stringify(await data(who, org))).not.toContain(id);
+    }
+
+    const cancel = (who: Browser, headers: Record<string, string> = {}) =>
+      who.post("/api/auth/organization/cancel-invitation", { invitationId: id }, headers);
+    for (const who of [amir, bilal, ivy]) {
+      expect((await cancel(who)).status).toBeGreaterThanOrEqual(400);
+    }
+    expect((await cancel(alice, { origin: "https://evil.example" })).status).toBe(403);
+    expect((await data(alice, acme)).invitations.map((i: any) => i.id)).toContain(id);
+
+    expect((await cancel(alice)).status).toBe(200);
+    expect((await data(alice, acme)).invitations.map((i: any) => i.id)).not.toContain(id);
+    const accepted = await ivy.post("/api/auth/organization/accept-invitation", { invitationId: id });
+    expect(accepted.status).toBe(400);
+    expect((await ivy.companies()).map((c) => c.id)).not.toContain(acme);
+  });
+
+  it("refuses a logo, metadata or a long slug on a new company", async () => {
+    const jo = await new Browser("jo").signUp();
+    const create = (extra: Record<string, unknown>) =>
+      jo.post("/api/auth/organization/create", { name: "Jo Co", slug: crypto.randomUUID(), ...extra });
+    for (const extra of [
+      { logo: "https://example.com/logo.png" },
+      { metadata: { note: "x" } },
+      { slug: "s".repeat(65) },
+    ]) {
+      expect((await create(extra)).status, Object.keys(extra)[0]).toBe(400);
+    }
+    expect(await jo.companies()).toHaveLength(1);
+    expect((await create({ slug: "s".repeat(64) })).status).toBe(200);
+  });
+});

@@ -68,6 +68,7 @@ const AUTH_ENDPOINTS = new Set(
     "POST organization/set-active",
     "POST organization/invite-member",
     "POST organization/accept-invitation",
+    "POST organization/cancel-invitation",
     "POST organization/remove-member",
     "POST organization/update-member-role",
   ].map((entry) => entry.replace(" ", " /api/auth/")),

@@ -28,6 +28,16 @@ function checkName(name: unknown): void {
   }
 }
 
+// Removal ends the connection for good: without this, the old refresh token and
+// consent would work again if the person were invited back.
+async function revokeGrants(db: D1Database, userId: string, orgId: string): Promise<void> {
+  await db.batch(
+    ["oauthAccessToken", "oauthRefreshToken", "oauthConsent"].map((table) =>
+      db.prepare(`DELETE FROM ${table} WHERE userId = ? AND referenceId = ?`).bind(userId, orgId),
+    ),
+  );
+}
+
 export function authOptions(env: AuthEnv) {
   return {
     // Fixed, never taken from the request's Host header.
@@ -75,7 +85,15 @@ export function authOptions(env: AuthEnv) {
         disableOrganizationDeletion: true,
         // The plugin also knows "owner". This server has only member and admin.
         organizationHooks: {
-          beforeCreateOrganization: async ({ organization }) => checkName(organization.name),
+          beforeCreateOrganization: async ({ organization }) => {
+            checkName(organization.name);
+            // Nothing here shows a logo or reads metadata, so neither is stored.
+            if (organization.logo != null || organization.metadata != null) {
+              badRequest("A logo or metadata is not accepted");
+            }
+            if ((organization.slug?.length ?? 0) > 64) badRequest("The slug must be at most 64 characters");
+          },
+          afterRemoveMember: async ({ member }) => revokeGrants(env.DB, member.userId, member.organizationId),
           beforeCreateInvitation: async ({ invitation }) => {
             if (!ROLES.has(invitation.role)) badRequest("The role must be member or admin");
           },

@@ -149,12 +149,27 @@ const pages = {
         item.append(change, " ", remove);
         $("members").append(item);
       }
+      $("invitations").replaceChildren();
+      for (const invitation of data.invitations || []) {
+        const item = document.createElement("li");
+        item.append(invitation.email + ": " + invitation.role + " ");
+        const cancel = document.createElement("button");
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", run(async () => {
+          if (!confirm("Cancel the invitation for " + invitation.email + "?")) return;
+          await auth("organization/cancel-invitation", { invitationId: invitation.id });
+          await load(select.value);
+        }));
+        item.append(cancel);
+        $("invitations").append(item);
+      }
     }
 
     select.addEventListener("change", run(() => load(select.value)));
     $("invite").addEventListener("submit", run(async (event) => {
       const form = new FormData(event.target);
       const made = await auth("organization/invite-member", { email: form.get("email"), role: form.get("role"), organizationId: select.value });
+      await load(select.value); // shows it under pending invitations
       $("link").value = location.origin + "/company?invite=" + encodeURIComponent(made.id);
       $("link").hidden = false;
       say("Send this link to that person yourself. It works once, for that email, for 48 hours.");

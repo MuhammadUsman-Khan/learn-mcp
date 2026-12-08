@@ -40,7 +40,7 @@ Make a secret with `node -e "console.log(require('crypto').randomBytes(32).toStr
 
 1. Open `/company` on the deployed site and create an account. You get a company called "Personal".
 2. Under "New company", create for example "Stockroom North". You are its admin.
-3. Under "Invite someone", enter the second person's email and role. Copy the link and send it yourself: no email is sent.
+3. Under "Invite someone", enter the second person's email and role. Copy the link and send it yourself: no email is sent. Until it is accepted or expires, it is listed under "Pending invitations", where an admin can cancel it.
 4. The second person opens the link in a private window, creates an account with that email, and presses "Accept invitation".
 5. Connect the connector. With more than one company, you choose which one. To switch, disconnect and connect again.
 
@@ -54,7 +54,9 @@ Make a secret with `node -e "console.log(require('crypto').randomBytes(32).toStr
 - **CIMD documents are fetched only from `claude.ai` and `chatgpt.com`**, with no redirects. Workers cannot pin DNS, so a short host list is the protection against server-side request forgery.
 - **The list-changed notification from step 3 is removed.** It used one notification bus shared by every caller, so one company could learn when another wrote a note. The server now says `listChanged: false`. Clients see new notes when they list again.
 - **A new company id for every personal company**, so a removed person is never put back into an old one.
-- **An invitation stops working if the admin who made it is removed or demoted.**
+- **An invitation stops working if the admin who made it is removed or demoted.** An admin can also cancel a pending one.
+- **Removing a member deletes their refresh tokens and consent for that company**, so a new invitation means connecting again.
+- **A new company takes a name and a slug of up to 64 characters.** A logo or metadata is refused.
 - **Blank optional values** (`tag`, `category`, `cursor` as `""`) count as not given.
 
 ## Security review
@@ -75,7 +77,7 @@ Make a secret with `node -e "console.log(require('crypto').randomBytes(32).toStr
 - **Email addresses are not verified.** Anyone who has an invitation link and signs up with the invited email can join. Send links privately. A real client needs email verification or SSO.
 - **Anyone can create an account**, and anyone can register an app with any name. Rate limits are per IP address, and the consent page is the defence against a fake app.
 - **No password reset.**
-- An access token lasts one hour. Signing out does not end it sooner, but removal from a company does.
+- An access token lasts one hour. Signing out does not end it sooner, but removal from a company does (if the person is invited back within that hour, it works again).
 - KV can take up to a minute to show a change in another location.
 - **Password hashing uses more CPU than the free plan's 10 ms limit.** If sign-in fails with error 1102, the options are Workers Paid or a social sign-in such as GitHub. Do not weaken the hash.
 - Single sign-on (the optional prompt 9) is not built.

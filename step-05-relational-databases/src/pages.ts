@@ -62,6 +62,7 @@ const PAGES: Record<string, { name: string; title: string; body: string }> = {
 <h2>Company</h2><select id="companies" aria-label="Company"></select>
 <section id="admin" hidden>
 <h2>Members</h2><ul id="members"></ul>
+<h2>Pending invitations</h2><ul id="invitations"></ul>
 <h2>Invite someone</h2>
 <form id="invite" method="post"><label>Their email<input name="email" type="email" required></label>
 <label>Role<select name="role"><option>member</option><option>admin</option></select></label>
@@ -95,9 +96,10 @@ export function servePage(pathname: string): Response | null {
 }
 
 /**
- * Data for /company: the signed-in user's companies, and the members of one of
- * them if the user is its admin. The id in the query only picks among companies,
- * and membership is checked here before anything about it is returned.
+ * Data for /company: the signed-in user's companies, and the members and pending
+ * invitations of one of them if the user is its admin. The id in the query only
+ * picks among companies, and membership is checked here before anything about it
+ * is returned.
  */
 export async function companyData(
   request: Request,
@@ -119,6 +121,8 @@ export async function companyData(
   const wanted = new URL(request.url).searchParams.get("org") ?? session.session.activeOrganizationId;
   const role = wanted ? await membershipRole(db, session.user.id, wanted) : null;
   let members: unknown[] | null = null;
+  // An invitation id is enough to join with the invited email: admins only.
+  let invitations: unknown[] | null = null;
   if (wanted && role && isAdmin(role)) {
     const found = await db
       .prepare(
@@ -128,10 +132,18 @@ export async function companyData(
       .bind(wanted)
       .all();
     members = found.results;
+    const pending = await db
+      .prepare(
+        `SELECT id, email, role FROM invitation
+         WHERE organizationId = ? AND status = 'pending' AND expiresAt > ? ORDER BY createdAt LIMIT 100`,
+      )
+      .bind(wanted, new Date().toISOString())
+      .all();
+    invitations = pending.results;
   }
 
   return Response.json(
-    { email: session.user.email, companies, selected: role ? wanted : null, members },
+    { email: session.user.email, companies, selected: role ? wanted : null, members, invitations },
     { headers },
   );
 }

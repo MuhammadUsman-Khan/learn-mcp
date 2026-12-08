@@ -154,6 +154,9 @@ The expected figures are for a company seeded from `demo-karachi`.
 - **A real database in tests**, because a mock cannot catch a wrong SQL statement.
 - **The OAuth scope is now `sales`** instead of `notes`.
 - **Amounts are PKR.**
+- **Removing a member deletes their refresh tokens and consent for that company**, so a new invitation means connecting again.
+- **Admins can cancel a pending invitation** on `/company`.
+- **A new company takes a name and a slug of up to 64 characters.** A logo or metadata is refused.
 
 ## Known limits
 
@@ -161,6 +164,7 @@ The expected figures are for a company seeded from `demo-karachi`.
 - **The Worker connects as the database owner.** The read-only transaction stops accidental writes, but a restricted role comes in step 6.
 - Each tool call opens a new connection to Neon, so the first answer can be slow (more so if the branch is asleep).
 - There are no tools to add sales. The data is what you seed.
+- An access token lasts one hour. Removal ends it, but if the person is invited back within that hour, it works again.
 - Anyone can create an account (as in step 4). A new company has no sales data until you seed it.
 - Password hashing uses more CPU than the free Workers plan's 10 ms limit (see step 4).
 
