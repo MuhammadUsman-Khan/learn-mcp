@@ -113,5 +113,6 @@ Also needed for the checklist: a green `step-08` run under Actions in your fork,
 
 ## Reflection
 
-
-
+- What I learned: I learned that the server can search company documents by meaning, show where the answer came from, and say when it doesn't know.
+- What was hard and how I got past it: ChatGPT first gave the Karachi answer when I expected Lahore, so I reconnected it from the private window and chose the right company.
+- What I will learn next on my own: I want to learn how a sentence is turned into numbers for searching.
