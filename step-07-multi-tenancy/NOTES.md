@@ -104,5 +104,6 @@ A's company has the Karachi data, B's the Lahore data. Connect as A in one clien
 
 ## Reflection
 
-
-
+- What I learned: I learned that two companies can use the same server while their data stays separate, even in different databases.
+- What was hard and how I got past it: I ended up with two companies named Stockroom Karachi, so I checked which one the app was connected to.
+- What I will learn next on my own: I want to learn how the server decides which database a company uses.
