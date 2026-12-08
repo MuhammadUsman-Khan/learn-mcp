@@ -1,0 +1,38 @@
+// npm run db:app-password             every database (.env.neon, .env.neon.ent1 -> .env.app)
+// npm run db:app-password -- --dev    the dev branches -> .env, for `npm run dev`
+// npm run db:app-password -- --binding HYPERDRIVE_ENT1    one database only
+//
+// Gives stockroom_app a new password there and writes its connection string to a
+// git-ignored file. Nothing secret is printed. A new password stops an existing
+// Hyperdrive config until the config is given the new string.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+import { setAppPassword } from "../db/app-role.ts";
+import { BINDINGS, DATABASES, localVariable, type DatabaseBinding } from "../db/databases.ts";
+import { connect, ownerUrl } from "./connect.ts";
+
+const { values } = parseArgs({ options: { dev: { type: "boolean", default: false }, binding: { type: "string" } } });
+if (values.binding && !BINDINGS.includes(values.binding as DatabaseBinding)) {
+  throw new Error(`--binding must be one of ${BINDINGS.join(", ")}`);
+}
+const out = values.dev ? ".env" : ".env.app";
+for (const binding of values.binding ? [values.binding as DatabaseBinding] : BINDINGS) {
+  const file = DATABASES[binding][values.dev ? "devFile" : "file"];
+  const url = ownerUrl(file);
+  // Hyperdrive and local development both need the direct address, not Neon's pooler.
+  if (new URL(url).hostname.includes("-pooler")) {
+    throw new Error(`Use the direct connection string in ${file} (turn "Connection pooling" off).`);
+  }
+  const client = await connect(file);
+  try {
+    const appUrl = await setAppPassword(client, url);
+    const name = localVariable(binding);
+    const kept = existsSync(out)
+      ? readFileSync(out, "utf8").split(/\r?\n/).filter((line) => line && !line.startsWith(`${name}=`))
+      : [];
+    writeFileSync(out, [...kept, `${name}=${appUrl}`, ""].join("\n"));
+    console.log(`New password for stockroom_app. The ${binding} connection string is in ${out}.`);
+  } finally {
+    await client.end();
+  }
+}
