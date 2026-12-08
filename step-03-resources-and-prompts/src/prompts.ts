@@ -10,7 +10,11 @@ export function registerNotePrompts(server: McpServer): void {
       description: "Summarize this week's sales account notes, optionally only one kind",
       argsSchema: z.object({
         // A note's only label is its category, so that is what "tag" means here.
-        tag: Category.optional().describe("Only notes tagged call, visit, email or task"),
+        // Some clients send an empty string for a field the user left blank.
+        tag: z
+          .union([Category, z.literal("")])
+          .optional()
+          .describe("Only notes tagged call, visit, email or task"),
       }),
     },
     // The prompt only writes the request. The model fetches the notes itself.

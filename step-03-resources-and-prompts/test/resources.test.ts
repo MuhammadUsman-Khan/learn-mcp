@@ -110,6 +110,11 @@ describe("list-changed trigger", () => {
 });
 
 describe("summarize_notes prompt", () => {
+  it("treats a blank tag as no tag, as claude.ai sends it", async () => {
+    const reply = await rpc("prompts/get", { name: "summarize_notes", arguments: { tag: "" } }, "summarize_notes");
+    expect(reply.result.messages[0].content.text).toContain("1. Call list_notes.");
+  });
+
   it("is listed with an optional tag", async () => {
     const [prompt] = (await rpc("prompts/list")).result.prompts;
     expect(prompt.name).toBe("summarize_notes");
