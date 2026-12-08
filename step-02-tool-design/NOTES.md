@@ -1,0 +1,28 @@
+Live MCP URL: https://learn-mcp-step-02.learn-mcp-step-02.workers.dev/mcp
+
+# Step 02: Designing Good Tools
+
+Four tools for sales account notes (`list_notes`, `get_note`, `create_note`, `delete_note`), stored in Workers KV.
+
+## Run, test, deploy
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run dev
+npx wrangler kv namespace create learn-mcp-step-02-notes   # put the id in wrangler.jsonc
+npm run deploy
+```
+
+## Choices
+
+- Notes live in KV, because a Worker's memory is not shared between copies and can vanish.
+- KV is eventually consistent: a new note can take up to a minute to appear elsewhere.
+- No sign-in yet (step 4 adds it), so anyone with the URL can read and delete notes. Use made-up data only.
+
+## Reflection (write these three yourself)
+
+- What I learned:
+- What was hard and how I got past it:
+- What I will learn next on my own:
