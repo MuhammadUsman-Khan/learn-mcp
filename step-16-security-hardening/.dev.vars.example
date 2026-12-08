@@ -1,0 +1,9 @@
+# Copy to .dev.vars (git-ignored). Make a secret with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-secret
+# Seals confirmations of destructive tools. Make it the same way, a different value.
+CONFIRMATION_KEY=replace-with-a-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+# The databases are not set here. `npm run dev` reads the local Hyperdrive
+# connection strings from .env, written by:
+#   npm run db:app-password -- --dev

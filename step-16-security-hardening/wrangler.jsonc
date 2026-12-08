@@ -1,0 +1,95 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-16",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  // Outbound fetches (client metadata documents) can only go out the public way.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Without this the bundle holds two copies of Zod and the Worker fails to start.
+  "alias": { "zod/v4": "zod" },
+  // The skill files are bundled into the Worker as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": { "enabled": true },
+  // The public origin. It becomes the token issuer and audience, so no trailing slash.
+  // .dev.vars overrides it with http://localhost:8787 for local work.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-16.muhammadusman-khan.workers.dev" },
+  // Sign-in data only. Business data is in Neon.
+  // Create it with: npx wrangler d1 create learn-mcp-step-16-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-16-auth",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Neon, through Hyperdrive, signing in as stockroom_app. Query caching must be
+  // off. One config per database: HYPERDRIVE is the shared one, HYPERDRIVE_ENT1
+  // the enterprise company's own. The list is in db/databases.ts.
+  // Create both with: npm run db:hyperdrive
+  // For `npm run dev` the local addresses come from .env, never from this file.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
+    { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000001" }
+  ],
+  // One object per person per company (draft order, write limit), named by
+  // src/tenant. SQLite-backed, the only kind on the free plan. The migration
+  // creates the class on the first deploy.
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Bulk imports. This Worker is both producer and consumer. A queue has one
+  // consumer, so the names carry the step number. Create them with:
+  //   npx wrangler queues create learn-mcp-step-16-order-imports
+  //   npx wrangler queues create learn-mcp-step-16-order-imports-dlq
+  // Events (step 15), with their own queue and dead-letter queue:
+  //   npx wrangler queues create learn-mcp-step-16-events
+  //   npx wrangler queues create learn-mcp-step-16-events-dlq
+  "queues": {
+    "producers": [
+      { "binding": "IMPORTS", "queue": "learn-mcp-step-16-order-imports" },
+      { "binding": "EVENTS", "queue": "learn-mcp-step-16-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-16-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        // With the delays in the consumer, about 14 minutes of tries.
+        "max_retries": 4,
+        "dead_letter_queue": "learn-mcp-step-16-events-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-16-order-imports",
+        // At most 5 messages (250 rows) a run, or whatever arrived in 5 seconds.
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        // After the first try and 3 retries, the message goes to the dead-letter queue.
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-16-order-imports-dlq",
+        // One consumer at a time: writes for a company wait for each other anyway,
+        // and Neon is not flooded.
+        "max_concurrency": 1
+      },
+      {
+        // Marks the rows of a given-up message failed, so the import still ends.
+        "queue": "learn-mcp-step-16-order-imports-dlq",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 10,
+        "max_concurrency": 1
+      }
+    ]
+  },
+  // Re-sends events whose queue send failed. The free plan allows 5 cron triggers per account.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Year-end sales reports: durable steps, then a wait for an admin's approval.
+  // The deploy creates the Workflow, so there is no command to run first. The
+  // name carries the step number, so no other step's Worker takes it over.
+  "workflows": [{ "name": "learn-mcp-step-16-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReport" }],
+  // Workers AI, for bge-m3 embeddings. It has no local simulation: "remote"
+  // makes `npm run dev` call the real model. Tests turn remote bindings off.
+  "ai": { "binding": "AI", "remote": true },
+  // A cache of company settings. Every key starts with the company.
+  // Create it with: npx wrangler kv namespace create learn-mcp-step-16-settings
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }]
+}
