@@ -2,7 +2,7 @@ Live MCP URL: https://learn-mcp-step-15.muhammadusman-khan.workers.dev/mcp
 
 # Step 15: Events
 
-The step 14 server with two events (`order.created`, `sales.threshold_reached`) and the `list_recent_events` fallback tool. **The URL above works only after the setup below. Nothing has been deployed or created yet.**
+The step 14 server with two events (`order.created`, `sales.threshold_reached`) and the `list_recent_events` fallback tool.
 
 ## Client support
 
@@ -134,6 +134,10 @@ Connect the URL above in Claude and in ChatGPT, signed in as A. One message at a
 - Crop out email addresses and IDs.
 
 Also needed: the project defence video link here (step 15 ends a milestone), the tag `step-15-done` and the form entry.
+
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and all 10 of each were already in use after step 13. As in step 14, both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`) with the purely additive migration `015_event_outbox.sql` applied to step 11's shared Neon branch, and `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`, identical `0001_auth.sql` schema) with the shared `BETTER_AUTH_SECRET` while keeping distinct `iss`/`aud` claims per step URL. The settings KV namespace (`learn-mcp-step-15-settings`), all four queues (`learn-mcp-step-15-order-imports`, `-dlq`, `learn-mcp-step-15-events`, `-dlq`), the cron trigger (`*/5 * * * *`), and the Workflow (`learn-mcp-step-15-sales-report`) are this step's own.
 
 ## Reflection
 
