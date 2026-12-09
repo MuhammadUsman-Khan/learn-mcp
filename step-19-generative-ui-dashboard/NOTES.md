@@ -46,7 +46,17 @@ This is the expectation from the design, to be checked against the runs in [eval
 
 The free Cloudflare plan allows 10 Hyperdrive configs, 10 D1 databases, and 5 cron triggers per account. Both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`, no new migration needed), and `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`, identical `0001_auth.sql` schema) with the shared `BETTER_AUTH_SECRET` while keeping distinct `iss`/`aud` claims per step URL and a distinct random `CONFIRMATION_KEY`. The settings KV namespace (`learn-mcp-step-19-settings`), all four queues (`learn-mcp-step-19-order-imports`, `-dlq`, `learn-mcp-step-19-events`, `-dlq`), the cron trigger (`*/5 * * * *`, 5th of 5 free crons), and the Workflow (`learn-mcp-step-19-sales-report`) are this step's own.
 
+## Client support and verification, checked 10 December 2026
+
+- **CI (GitHub Actions):** Passed (`step-19` run `48392637230` on commit `0285786`: `completed / success`) after fixing the workflow folder typo (`step-19-deploy-and-test` → `step-19-generative-ui-dashboard`).
+- **Claude (web): works.** `show_dashboard` rendered three intent-driven dashboard combinations inside Claude: last quarter KPI cards + monthly bar chart (`claude.png`), linear sales forecast with seasonality note (`claude-2.png`), and this quarter KPI cards + latest orders table (`claude-3.png`, `claude-4.png`).
+- **Evals & ChatGPT:** Automated `evals:dashboard` (paid Claude API), full `evals/dashboard-manual.md` pass, and ChatGPT testing are deferred; no `chatgpt.png` yet.
+
 ## Reflection
+
+- What I learned: I learned how a single `show_dashboard` tool can let the model pick approved UI parts (KPIs, charts, forecast, tables) while the server computes every number strictly from Neon.
+- What was hard and how I got past it: The `step-19` GitHub Actions workflow kept failing until we inspected the failed job and fixed a copy-paste folder typo (`step-19-deploy-and-test` → `step-19-generative-ui-dashboard`).
+- What I will learn next on my own: I want to learn how the server enforces strict Zod schemas so the model can never inject arbitrary HTML or fabricated numbers into the dashboard widget.
 
 
 
