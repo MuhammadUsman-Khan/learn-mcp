@@ -2,7 +2,7 @@ Live MCP URL: https://learn-mcp-step-17.muhammadusman-khan.workers.dev/mcp
 
 # Step 17 notes
 
-Not deployed yet. See [ARCHITECTURE.md](ARCHITECTURE.md), [OBSERVABILITY.md](OBSERVABILITY.md) and [evals/](evals/).
+See [ARCHITECTURE.md](ARCHITECTURE.md), [OBSERVABILITY.md](OBSERVABILITY.md) and [evals/](evals/).
 
 ## Architecture check: the deliberate driver import
 
@@ -26,6 +26,10 @@ The automated run (`npm run evals`) has not been run: it calls the paid Claude A
 5. `npx wrangler queues create` for `learn-mcp-step-17-order-imports`, `-order-imports-dlq`, `-events` and `-events-dlq`.
 6. `npx wrangler secret put BETTER_AUTH_SECRET` and `npx wrangler secret put CONFIRMATION_KEY` (two different random values).
 7. `npm run deploy`. A `.dev.vars` with fresh random values was made for local work.
+
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and all 10 of each were already in use after step 13. As in steps 14 to 16, both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`) with no new database migration needed, and `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`, identical `0001_auth.sql` schema) with the shared `BETTER_AUTH_SECRET` while keeping distinct `iss`/`aud` claims per step URL and a distinct random `CONFIRMATION_KEY` secret for step 17. Observability (`logs` and `traces` at `head_sampling_rate: 1`), the settings KV namespace (`learn-mcp-step-17-settings`), all four queues (`learn-mcp-step-17-order-imports`, `-dlq`, `learn-mcp-step-17-events`, `-dlq`), the cron trigger (`*/5 * * * *`), and the Workflow (`learn-mcp-step-17-sales-report`) are this step's own.
 
 ## Reflection
 
