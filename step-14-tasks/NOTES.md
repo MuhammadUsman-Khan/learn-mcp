@@ -2,7 +2,7 @@ Live MCP URL: https://learn-mcp-step-14.muhammadusman-khan.workers.dev/mcp
 
 # Step 14: Long-Running Work with Tasks
 
-The step 13 server with the sales report exposed as an MCP task (`io.modelcontextprotocol/tasks`). **The URL above works only after the setup below. Nothing has been deployed or created yet.**
+The step 13 server with the sales report exposed as an MCP task (`io.modelcontextprotocol/tasks`).
 
 New: the `generate_sales_report` tool, `tasks/get`, `tasks/update`, `tasks/cancel` and the `TaskStatus` widget. `start_sales_report`, `get_report_status` and `approve_report` stay as the fallback.
 
@@ -111,6 +111,10 @@ Signed in as B: "Check the status of report `<A's run ID>`." must find nothing.
 `claude.png` and `chatgpt.png` in this folder, each showing a report running and then finished (add more files if needed, for example the confirmation form). In ChatGPT it runs through the fallback tools, so also keep this note on client support. Crop out email addresses and ids.
 
 Also needed: the tag `step-14-done` and the form entry.
+
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and all 10 of each were already in use after step 13. Both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`) with the backwards-compatible migration `014_report_tasks.sql` applied to step 11's shared Neon branch, and `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`, identical `0001_auth.sql` schema) with a shared `BETTER_AUTH_SECRET` so both workers can decrypt the shared `jwks` table while keeping distinct `iss`/`aud` claims per step URL. The settings KV namespace (`learn-mcp-step-14-settings`), queues (`learn-mcp-step-14-order-imports` and `-dlq`), and Workflow (`learn-mcp-step-14-sales-report`) are this step's own.
 
 ## Reflection
 
