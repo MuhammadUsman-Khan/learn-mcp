@@ -139,7 +139,16 @@ Also needed: the project defence video link here (step 15 ends a milestone), the
 
 The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and all 10 of each were already in use after step 13. As in step 14, both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`) with the purely additive migration `015_event_outbox.sql` applied to step 11's shared Neon branch, and `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`, identical `0001_auth.sql` schema) with the shared `BETTER_AUTH_SECRET` while keeping distinct `iss`/`aud` claims per step URL. The settings KV namespace (`learn-mcp-step-15-settings`), all four queues (`learn-mcp-step-15-order-imports`, `-dlq`, `learn-mcp-step-15-events`, `-dlq`), the cron trigger (`*/5 * * * *`), and the Workflow (`learn-mcp-step-15-sales-report`) are this step's own.
 
+## Client support, checked 10 December 2026
+
+- **Claude (web): works via fallback.** Claude web does not support native MCP event subscriptions yet, so events were verified via `list_recent_events`. After setting `sales_threshold` to `1000 PKR` and recording `NEW-00001` (`37,000 PKR`), both `order.created` and `sales.threshold_reached` appeared; recording a second identical order (`NEW-00002`) emitted a second `order.created` with no duplicate `sales.threshold_reached`, and `get_sales_summary` charted December's `74,000 PKR` across both orders. Screenshots: `claude.png` to `claude-4.png`.
+- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 15 is deferred until that client issue is investigated at the end, so there is no `chatgpt.png` for this step.
+
 ## Reflection
+
+- What I learned: I learned how writing events into an outbox table in the same database transaction as an order guarantees no lost events and uses a unique dedupe key so a threshold event fires only once per month and threshold.
+- What was hard and how I got past it: Claude web does not support native MCP event subscriptions yet, so I verified the events through the `list_recent_events` fallback tool and checked deduplication by placing a second identical order.
+- What I will learn next on my own: I want to learn how the 5-minute outbox-sweep cron and Standard Webhooks signing work when a client subscribes with a webhook URL.
 
 
 
