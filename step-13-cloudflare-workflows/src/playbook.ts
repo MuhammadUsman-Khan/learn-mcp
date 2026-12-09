@@ -15,7 +15,7 @@ const line = (max: number) =>
     .trim()
     .min(1)
     .max(max)
-    .regex(/^[^\p{Cc}\u2028\u2029]*$/u, "One line of plain text, without control characters");
+    .regex(/^[^\u0000-\u001f\u007f-\u009f\u2028\u2029]*$/, "One line of plain text, without control characters");
 
 const Target = z.number().min(0).max(999_999_999_999).nullable();
 const ProductTerms = z.array(z.strictObject({ product: line(80), term: line(200) })).max(20);
