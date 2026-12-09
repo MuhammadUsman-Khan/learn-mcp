@@ -2,7 +2,7 @@ Live MCP URL: https://learn-mcp-step-13.muhammadusman-khan.workers.dev/mcp
 
 # Step 13: Durable Jobs with Cloudflare Workflows
 
-The step 12 server with a year-end sales report that runs as a Cloudflare Workflow and waits for an admin's approval. **The URL above works only after the setup below. Nothing has been deployed or created yet.**
+The step 12 server with a year-end sales report that runs as a Cloudflare Workflow and waits for an admin's approval.
 
 New tools: `start_sales_report`, `get_report_status` and `approve_report`.
 
@@ -111,6 +111,10 @@ Signed in as B: "Check the status of report `<A's run ID>`." and "Approve report
 `claude.png` and `chatgpt.png` in this folder, each showing a report being started, checked until it is built, approved and shown as published (add more files if they do not fit). Crop out email addresses and ids.
 
 Also needed: the tag `step-13-done` and the form entry.
+
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs and all 10 were already in use after step 11. As in step 12, both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`), and migration `013_reports.sql` was applied to step 11's shared Neon branch. The migration only adds `public.reports`, its index, RLS policy, and grants, so steps 11 and 12 keep working. The sign-in D1 database (`learn-mcp-step-13-auth`, 10th of 10 free D1 databases), settings KV namespace, queues (`learn-mcp-step-13-order-imports` and `-dlq`), and Workflow (`learn-mcp-step-13-sales-report`) are this step's own.
 
 ## Reflection
 
