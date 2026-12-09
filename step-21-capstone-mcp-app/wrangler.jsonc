@@ -1,0 +1,90 @@
+// The top level is PRODUCTION (and what `npm run dev` and the tests read).
+// env.staging, at the end, is a separate Worker with its own everything.
+// See RELEASE.md. Every id below is a PLACEHOLDER: the student creates the real
+// resources (see NOTES.md, "Cloud setup") and puts their ids here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-09",
+  // Outbound fetches (client metadata documents) can only go out the public way.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Without this the bundle holds two copies of Zod and the Worker fails to start.
+  "alias": { "zod/v4": "zod" },
+  // Logs and traces for every request. Lower head_sampling_rate when traffic grows.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // The public origin. It becomes the token issuer and audience, so no trailing slash.
+  // .dev.vars overrides it with http://localhost:8787 for local work.
+  // STRIPE_PRICE_*: the test-mode price ids (not secrets), placeholders until the
+  // student makes the Stripe test products. BILLING_LINKS "off" keeps the limits
+  // and removes every upgrade offer, for a ChatGPT listing.
+  // The two Stripe keys are secrets: STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-21.muhammadusman-khan.workers.dev",
+    "STRIPE_PRICE_PRO": "price_replace_with_pro",
+    "STRIPE_PRICE_TEAM": "price_replace_with_team",
+    "BILLING_LINKS": "on"
+  },
+  // Sign-in data only. Business data is in Neon.
+  // Create it with: npx wrangler d1 create learn-mcp-step-21-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-21-auth",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Neon, through Hyperdrive, signing in as stockroom_app. Query caching must be
+  // off. Create it with: npm run db:hyperdrive
+  // For `npm run dev` the local address comes from .env, never from this file.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  // One object per person per company (purchase-order draft, write limit), named
+  // by src/tenant, and one per company counting its monthly usage (billing).
+  // SQLite-backed, the only kind on the free plan.
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState", "CompanyUsage"] }],
+  // A cache of company settings. Every key starts with the company.
+  // Create it with: npx wrangler kv namespace create learn-mcp-step-21-settings
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }],
+
+  // Bindings and vars are not inherited by an environment, so each is repeated
+  // with staging's own resource. Code settings, observability and the Durable
+  // Object migration are inherited. Secrets are set per environment.
+  "env": {
+    "staging": {
+      "name": "learn-mcp-step-21-staging",
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.muhammadusman-khan.workers.dev",
+        "STRIPE_PRICE_PRO": "price_replace_with_pro",
+        "STRIPE_PRICE_TEAM": "price_replace_with_team",
+        "BILLING_LINKS": "on"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "learn-mcp-step-21-staging-auth",
+          "database_id": "00000000-0000-0000-0000-000000000001",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000002" }],
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" },
+          { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+        ]
+      },
+      "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000001" }]
+    }
+  }
+}
