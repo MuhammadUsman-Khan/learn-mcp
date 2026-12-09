@@ -2,7 +2,7 @@ Live MCP URL: https://learn-mcp-step-19.muhammadusman-khan.workers.dev/mcp
 
 # Step 19 notes
 
-Not deployed yet. The URL above works after the setup in [RELEASE.md](RELEASE.md).
+Deployed to Cloudflare Workers (`learn-mcp-step-19`). See [RELEASE.md](RELEASE.md) for staging/production setup details.
 
 ## Design
 
@@ -41,6 +41,10 @@ This is the expectation from the design, to be checked against the runs in [eval
 
 - Automated choice of tool and parts: `npm run evals:dashboard` (needs a deployed server, a token and a Claude API key). Not run yet.
 - By hand in each client: [evals/dashboard-manual.md](evals/dashboard-manual.md). Not run yet.
+
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs, 10 D1 databases, and 5 cron triggers per account. Both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`, no new migration needed), and `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`, identical `0001_auth.sql` schema) with the shared `BETTER_AUTH_SECRET` while keeping distinct `iss`/`aud` claims per step URL and a distinct random `CONFIRMATION_KEY`. The settings KV namespace (`learn-mcp-step-19-settings`), all four queues (`learn-mcp-step-19-order-imports`, `-dlq`, `learn-mcp-step-19-events`, `-dlq`), the cron trigger (`*/5 * * * *`, 5th of 5 free crons), and the Workflow (`learn-mcp-step-19-sales-report`) are this step's own.
 
 ## Reflection
 

@@ -1,7 +1,7 @@
 # Step 19: every push is tested. A push to main also deploys staging, checks it,
 # and then waits for a person to approve production. The deploy jobs run only
 # when the repository variable STEP19_DEPLOY is "true" (set it after the
-# resources in step-19-deploy-and-test/RELEASE.md exist).
+# resources in step-19-generative-ui-dashboard/RELEASE.md exist).
 name: step-19
 
 on:
@@ -13,7 +13,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: step-19-deploy-and-test
+    working-directory: step-19-generative-ui-dashboard
 
 jobs:
   test:
@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: step-19-deploy-and-test/package-lock.json
+          cache-dependency-path: step-19-generative-ui-dashboard/package-lock.json
       - run: bash scripts/check-architecture.sh
       - run: npm ci
       - run: npm run typecheck
@@ -59,7 +59,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: step-19-deploy-and-test/package-lock.json
+          cache-dependency-path: step-19-generative-ui-dashboard/package-lock.json
       - run: npm ci
       - run: npm run db:migrate:staging
       - run: npm run deploy:staging -- --message "$GITHUB_SHA"
@@ -103,7 +103,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: step-19-deploy-and-test/package-lock.json
+          cache-dependency-path: step-19-generative-ui-dashboard/package-lock.json
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run deploy:production -- --message "$GITHUB_SHA"
