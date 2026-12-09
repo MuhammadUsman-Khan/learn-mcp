@@ -37,8 +37,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "learn-mcp-step-20-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "d4fe39d8-94ec-4482-89ab-a9219153edd4",
       "migrations_dir": "migrations"
     }
   ],
@@ -48,8 +48,8 @@
   // Create both with: npm run db:hyperdrive
   // For `npm run dev` the local addresses come from .env, never from this file.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
-    { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000001" }
+    { "binding": "HYPERDRIVE", "id": "949a6703f7344183ab46026a48336c75" },
+    { "binding": "HYPERDRIVE_ENT1", "id": "949a6703f7344183ab46026a48336c75" }
   ],
   // One object per person per company (draft order, write limit), named by
   // src/tenant. SQLite-backed, the only kind on the free plan. The migration
@@ -108,8 +108,8 @@
       }
     ]
   },
-  // Re-sends events whose queue send failed. The free plan allows 5 cron triggers per account.
-  "triggers": { "crons": ["*/5 * * * *"] },
+  // No cron on free plan here: steps 15 to 19 already use all 5 free cron triggers per account.
+  "triggers": { "crons": [] },
   // Year-end sales reports: durable steps, then a wait for an admin's approval.
   // The deploy creates the Workflow, so there is no command to run first. The
   // name carries the step number, so no other step's Worker takes it over.
@@ -119,7 +119,7 @@
   "ai": { "binding": "AI", "remote": true },
   // A cache of company settings. Every key starts with the company.
   // Create it with: npx wrangler kv namespace create learn-mcp-step-20-settings
-  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }],
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "c443181ec1d843519f0f5a78dbb0ccc4" }],
 
   // Bindings and vars are not inherited by an environment, so each is repeated
   // with staging's own resource. Code settings, observability and the Durable

@@ -2,7 +2,7 @@ Live MCP URL: https://learn-mcp-step-20.muhammadusman-khan.workers.dev/mcp
 
 # Step 20 notes
 
-Not deployed yet, and no Stripe or Cloudflare resource has been created. The ids in `wrangler.jsonc` are placeholders. The URL above works after the setup below and in [RELEASE.md](RELEASE.md).
+Deployed to Cloudflare Workers (`learn-mcp-step-20`) with Free-plan metering active; Stripe test-mode prices and webhook keys can be wired as described below. See [RELEASE.md](RELEASE.md).
 
 ## Plans
 
@@ -50,6 +50,10 @@ Neon branch `step-20` from `step-19` for each database, then `npm run db:migrate
 ## Screenshots
 
 `claude.png` and `chatgpt.png` in this folder, with anything private cropped out (email, checkout session URL). Each must show a usage limit being reached and `get_my_plan` after a test-mode upgrade; add more files if one image cannot show both. Do the limit before the upgrade.
+
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs, 10 D1 databases, and 5 cron triggers per account, and all of those were in use by steps 4 to 19. Both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`) with the backwards-compatible migration `017_billing.sql` applied to step 11's shared Neon branch, `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`) with the shared `BETTER_AUTH_SECRET` and a distinct random `CONFIRMATION_KEY`, and `triggers.crons` is empty (`[]`) so steps 15 to 19 keep their crons. The settings KV namespace (`learn-mcp-step-20-settings`), both SQLite Durable Object classes (`UserState`, `CompanyUsage`), all four queues (`learn-mcp-step-20-order-imports`, `-dlq`, `learn-mcp-step-20-events`, `-dlq`), and the Workflow (`learn-mcp-step-20-sales-report`) are this step's own.
 
 ## Reflection
 
