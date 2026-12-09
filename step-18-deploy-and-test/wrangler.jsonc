@@ -29,8 +29,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "learn-mcp-step-18-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "d4fe39d8-94ec-4482-89ab-a9219153edd4",
       "migrations_dir": "migrations"
     }
   ],
@@ -40,8 +40,8 @@
   // Create both with: npm run db:hyperdrive
   // For `npm run dev` the local addresses come from .env, never from this file.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
-    { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000001" }
+    { "binding": "HYPERDRIVE", "id": "949a6703f7344183ab46026a48336c75" },
+    { "binding": "HYPERDRIVE_ENT1", "id": "949a6703f7344183ab46026a48336c75" }
   ],
   // One object per person per company (draft order, write limit), named by
   // src/tenant. SQLite-backed, the only kind on the free plan. The migration
@@ -102,7 +102,7 @@
   "ai": { "binding": "AI", "remote": true },
   // A cache of company settings. Every key starts with the company.
   // Create it with: npx wrangler kv namespace create learn-mcp-step-18-settings
-  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }],
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "b7349e1920004295a3e04220fc2ac2ce" }],
 
   // Bindings and vars are not inherited by an environment, so each is repeated
   // with staging's own resource. Code settings, observability and the Durable
@@ -114,14 +114,14 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "learn-mcp-step-18-staging-auth",
-          "database_id": "00000000-0000-0000-0000-000000000001",
+          "database_name": "learn-mcp-step-13-auth",
+          "database_id": "d4fe39d8-94ec-4482-89ab-a9219153edd4",
           "migrations_dir": "migrations"
         }
       ],
       "hyperdrive": [
-        { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000002" },
-        { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000003" }
+        { "binding": "HYPERDRIVE", "id": "949a6703f7344183ab46026a48336c75" },
+        { "binding": "HYPERDRIVE_ENT1", "id": "949a6703f7344183ab46026a48336c75" }
       ],
       "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
       "queues": {
@@ -161,7 +161,7 @@
         { "name": "learn-mcp-step-18-staging-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReport" }
       ],
       "ai": { "binding": "AI", "remote": true },
-      "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000001" }]
+      "kv_namespaces": [{ "binding": "CONFIG", "id": "0df917691b684ed3a6d502150a94d374" }]
     }
   }
 }
