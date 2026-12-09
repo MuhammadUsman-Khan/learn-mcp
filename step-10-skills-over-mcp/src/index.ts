@@ -31,7 +31,10 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
   registerSearchTools(server, tenant, workerEmbedder(env));
   registerWidgets(server);
   registerPlaybookTools(server, tenant);
-  registerSkills(server, tenant);
+  // EXPERIMENT (9 Dec): ChatGPT listed no tools once this server announced the
+  // skills extension, so it is left out for ChatGPT. get_company_playbook gives
+  // the same data as a plain tool, which is the fallback this step describes.
+  if (!authInfo?.clientId?.startsWith("https://chatgpt.com/")) registerSkills(server, tenant);
   return server;
 }
 
