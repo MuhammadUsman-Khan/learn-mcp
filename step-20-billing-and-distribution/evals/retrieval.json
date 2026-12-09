@@ -1,0 +1,14 @@
+[
+  { "company": "demo-karachi", "question": "What is the biggest discount I can give on an order?", "expect": { "document": "discounts.md", "line": 3 } },
+  { "company": "demo-karachi", "question": "Can a new customer get money off their first order?", "expect": { "document": "discounts.md", "line": 4 } },
+  { "company": "demo-karachi", "question": "A shop opened the ghee tin. Can they send it back?", "expect": { "document": "returns.md", "line": 4 } },
+  { "company": "demo-karachi", "question": "Goods arrived broken, how soon must the customer tell us?", "expect": { "document": "returns.md", "line": 3 } },
+  { "company": "demo-karachi", "question": "How many days does a customer have to pay an invoice?", "expect": { "document": "credit-terms.md", "line": 3 } },
+  { "company": "demo-karachi", "question": "What is the wifi password for the warehouse?", "expect": "abstain" },
+  { "company": "demo-lahore", "question": "What is the biggest discount I can give on an order?", "expect": { "document": "discounts.md", "line": 3 } },
+  { "company": "demo-lahore", "question": "Do schools pay less for paper?", "expect": { "document": "discounts.md", "line": 4 } },
+  { "company": "demo-lahore", "question": "Can custom printed items be sent back?", "expect": { "document": "returns.md", "line": 7 } },
+  { "company": "demo-lahore", "question": "How are refunds paid?", "expect": { "document": "returns.md", "line": 6 } },
+  { "company": "demo-lahore", "question": "What happens if a customer pays late?", "expect": { "document": "credit-terms.md", "line": 6 } },
+  { "company": "demo-lahore", "question": "Which cricket team won yesterday?", "expect": "abstain" }
+]
