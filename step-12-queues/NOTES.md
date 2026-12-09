@@ -116,6 +116,10 @@ Signed in as B: "Check the status of import `<A's import ID>`." must find nothin
 
 Also needed: the tag `step-12-done` and the form entry.
 
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs and all 10 were in use after step 11. So this step has no config or Neon branch of its own: both database bindings in `wrangler.jsonc` use step 11's config, and migration `012_imports.sql` was applied to step 11's Neon branch. The migration only adds two tables (`imports`, `import_rows`) and their grants, so step 11 keeps working. The sign-in database, settings cache and both queues (`learn-mcp-step-12-order-imports` and `-dlq`) are this step's own. This breaks the course's one-branch-per-step rule, and I chose it over deleting an earlier step's connection.
+
 ## Reflection
 
 
