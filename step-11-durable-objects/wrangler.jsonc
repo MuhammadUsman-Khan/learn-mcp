@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "learn-mcp-step-11-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "94a1d3df-b946-4561-99f0-e22e043f6c1c",
       "migrations_dir": "migrations"
     }
   ],
@@ -29,8 +29,8 @@
   // Create both with: npm run db:hyperdrive
   // For `npm run dev` the local addresses come from .env, never from this file.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
-    { "binding": "HYPERDRIVE_ENT1", "id": "00000000000000000000000000000001" }
+    { "binding": "HYPERDRIVE", "id": "949a6703f7344183ab46026a48336c75" },
+    { "binding": "HYPERDRIVE_ENT1", "id": "949a6703f7344183ab46026a48336c75" }
   ],
   // One object per person per company (draft order, write limit), named by
   // src/tenant. SQLite-backed, the only kind on the free plan. The migration
@@ -42,5 +42,5 @@
   "ai": { "binding": "AI", "remote": true },
   // A cache of company settings. Every key starts with the company.
   // Create it with: npx wrangler kv namespace create learn-mcp-step-11-settings
-  "kv_namespaces": [{ "binding": "CONFIG", "id": "00000000000000000000000000000000" }]
+  "kv_namespaces": [{ "binding": "CONFIG", "id": "cdad321c8689456785894b40c4dc4b7f" }]
 }

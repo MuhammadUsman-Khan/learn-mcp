@@ -112,6 +112,10 @@ If the client is so slow that fewer than 21 calls fit in a minute, the limit nev
 
 Also needed: the tag `step-11-done` and the form entry.
 
+## Deployment note
+
+The free Cloudflare plan allows 10 Hyperdrive configs, and steps 6 to 10 had already used 9. So this step creates one config (`learn-mcp-step-11-shared`) and both database bindings in `wrangler.jsonc` point at it. No company in this step uses a dedicated database, so nothing is lost here, but a later step with an enterprise company would need a second config.
+
 ## Reflection
 
 
