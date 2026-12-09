@@ -116,7 +116,16 @@ Also needed: the tag `step-14-done` and the form entry.
 
 The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and all 10 of each were already in use after step 13. Both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`) with the backwards-compatible migration `014_report_tasks.sql` applied to step 11's shared Neon branch, and `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`, identical `0001_auth.sql` schema) with a shared `BETTER_AUTH_SECRET` so both workers can decrypt the shared `jwks` table while keeping distinct `iss`/`aud` claims per step URL. The settings KV namespace (`learn-mcp-step-14-settings`), queues (`learn-mcp-step-14-order-imports` and `-dlq`), and Workflow (`learn-mcp-step-14-sales-report`) are this step's own.
 
+## Client support, checked 9 December 2026
+
+- **Claude (web): works.** `generate_sales_report` ran the 12-month 2026 report (`122` orders, `1,650` units, `PKR 4,969,650`) and rendered the `TaskStatus` widget directly in chat (`Built, waiting for an admin's approval`). Ranges over 12 months (18 months and 24 months) stopped at the confirmation gate via the fallback flow (`confirm_large`) without starting unconfirmed runs, and admin approval published the 2026 report cleanly. Screenshots: `claude.png` to `claude-4.png`.
+- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 14 is deferred until that client issue is investigated at the end, so there is no `chatgpt.png` for this step.
+
 ## Reflection
+
+- What I learned: I learned how long-running reports can be exposed as MCP tasks with a live `TaskStatus` widget, while keeping a confirmation fallback when a client does not open an elicitation form.
+- What was hard and how I got past it: Hitting the 10-database D1 free limit meant reusing Step 13's auth database with a shared `BETTER_AUTH_SECRET`, and confirming both Steps 13 and 14 stayed live and isolated.
+- What I will learn next on my own: I want to learn how `tasks/get`, `tasks/update`, and `tasks/cancel` map onto the underlying Cloudflare Workflow instance.
 
 
 
