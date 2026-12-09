@@ -148,5 +148,6 @@ Also needed: the project defence video link here, the tag `step-10-done` and the
 
 ## Reflection
 
-
-
+- What I learned: I learned that a company can have its own playbook that Claude follows when it reviews sales.
+- What was hard and how I got past it: ChatGPT would not show the tools for this step, so I tried reconnecting and then recorded that it does not work there.
+- What I will learn next on my own: I want to learn why ChatGPT treats this server differently from the earlier steps.
