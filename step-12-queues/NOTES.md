@@ -2,7 +2,7 @@ Live MCP URL: https://learn-mcp-step-12.muhammadusman-khan.workers.dev/mcp
 
 # Step 12: Background Work with Queues
 
-The step 11 server with a bulk order import that runs on Cloudflare Queues. **The URL above works only after the setup below. Nothing has been deployed or created yet.**
+The step 11 server with a bulk order import that runs on Cloudflare Queues.
 
 New tools: `bulk_import_orders` (company admins only) and `get_import_status` (your own imports only).
 
@@ -120,7 +120,16 @@ Also needed: the tag `step-12-done` and the form entry.
 
 The free Cloudflare plan allows 10 Hyperdrive configs and all 10 were in use after step 11. So this step has no config or Neon branch of its own: both database bindings in `wrangler.jsonc` use step 11's config, and migration `012_imports.sql` was applied to step 11's Neon branch. The migration only adds two tables (`imports`, `import_rows`) and their grants, so step 11 keeps working. The sign-in database, settings cache and both queues (`learn-mcp-step-12-order-imports` and `-dlq`) are this step's own. This breaks the course's one-branch-per-step rule, and I chose it over deleting an earlier step's connection.
 
+## Client support, checked 9 December 2026
+
+- **Claude (web): works.** A 6-row CSV bulk import with 2 valid rows and 4 intentionally bad rows ran through Cloudflare Queues. `get_import_status` reported 2 rows recorded (`Al-Noor Traders` and `saddar@kiryana.example`) and 4 rows failed with exact per-row reasons (missing customer, invalid date `2026-02-30`, missing product, quantity `0`), and `list_orders` displayed `NEW-00001` (PKR 15,600) and `NEW-00002` (PKR 7,400). Screenshots: `claude.png` to `claude-3.png`.
+- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 12 is deferred until that client issue is investigated at the end, so there is no `chatgpt.png` for this step.
+
 ## Reflection
+
+- What I learned: I learned how a bulk CSV import can run in the background with Cloudflare Queues so valid rows succeed while bad rows fail individually with clear reasons.
+- What was hard and how I got past it: My first import failed every row because my new Step 12 company had no seeded customers yet; once the sample data was loaded, the 2 valid rows succeeded and the 4 bad rows failed as expected.
+- What I will learn next on my own: I want to learn how the dead-letter queue handles messages that fail repeatedly.
 
 
 
