@@ -140,11 +140,11 @@ Client support seen (check the [matrix](https://modelcontextprotocol.io/extensio
 
 Also needed: the project defence video link here, the tag `step-10-done` and the form entry.
 
-## Client support, checked 9 December 2026
+## Client support, checked 9–10 December 2026
 
 - **Claude (web): works.** It loaded both skills (`monthly-sales-review` and `company-playbook`), used the saved playbook (500,000 PKR target, product term, sign-off steps) and followed it in the review. Screenshots: `claude.png` to `claude-4.png`.
-- **ChatGPT: not working, unresolved.** Signing in worked, and the server logs show ChatGPT asked for the tool list and got all 19 tools. But the plugin page said "No tools available", and in a chat ChatGPT said the plugin's actions were not exposed. I tried deleting and re-adding the plugin, and I tried leaving the skills announcement out for ChatGPT only (`src/index.ts`). It did not connect. Steps 6 to 9 of the same server work in ChatGPT, so I do not have the cause. ChatGPT has no `claude.png`-style screenshot for this step.
-- **The fallback:** `get_company_playbook` gives the same data as a plain tool for clients that cannot read skills. It is covered by the tests, but I could not show it in ChatGPT.
+- **ChatGPT (custom MCP server): works via tool fallback + widgets (verified 10 December 2026).** Clearing old finished plugins from the ChatGPT free account resolved the earlier "No tools available" limit. ChatGPT connected via OAuth, called `get_company_playbook` (`chatgpt.png`), rendered the `Summarize sales` and `List orders` MCP App widgets (`chatgpt-2.png`, `chatgpt-3.png`), and produced the full November 2026 review against the 500,000 PKR target, Basmati Rice discount rule, and Sales Manager → Owner sign-off (`chatgpt-4.png`).
+- **The fallback:** `get_company_playbook` supplies the company's playbook as a plain tool in ChatGPT where Skills over MCP is not exposed natively.
 
 ## Reflection
 
