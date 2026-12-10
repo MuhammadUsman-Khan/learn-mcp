@@ -116,10 +116,10 @@ Also needed: the tag `step-13-done` and the form entry.
 
 The free Cloudflare plan allows 10 Hyperdrive configs and all 10 were already in use after step 11. As in step 12, both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`), and migration `013_reports.sql` was applied to step 11's shared Neon branch. The migration only adds `public.reports`, its index, RLS policy, and grants, so steps 11 and 12 keep working. The sign-in D1 database (`learn-mcp-step-13-auth`, 10th of 10 free D1 databases), settings KV namespace, queues (`learn-mcp-step-13-order-imports` and `-dlq`), and Workflow (`learn-mcp-step-13-sales-report`) are this step's own.
 
-## Client support, checked 9 December 2026
+## Client support, checked 9–10 December 2026
 
 - **Claude (web): works.** Started the 2026 sales report workflow (`learn-mcp-step-13-sales-report`), aggregated all 12 months (`PKR 4,969,650`, `122` orders, `1,650` units) to `awaiting_approval`, approved it as company admin, and verified final status `published` with matching figures. Screenshots: `claude.png` to `claude-4.png`.
-- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 13 is deferred until that client issue is investigated at the end, so there is no `chatgpt.png` for this step.
+- **ChatGPT (custom MCP server): works (verified 10 December 2026).** Started the 2026 sales report workflow (`chatgpt.png`), polled until `awaiting_approval` with full figures (`PKR 5,043,650`, `124` orders, `1,660` units — `chatgpt-2.png`), approved as admin (`chatgpt-3.png`), and verified final status `published` (`chatgpt-4.png`).
 
 ## Reflection
 
