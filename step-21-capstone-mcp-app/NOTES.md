@@ -1,6 +1,6 @@
 Live MCP URL: https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp
 
-> **Deployment status:** Live at `https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp` (Worker `learn-mcp-step-21`, Neon `inventory` schema, KV `7cd40100130d4f4eb54e5096330533a6`, shared D1 `learn-mcp-step-13-auth`, Stripe test-mode webhook `we_1Ul1J2FIGbhH8ZufD3qviEZa`). Two sample companies are seeded (`Stockroom Karachi` with `hardware` and `Personal` with `grocery`). Live Claude/ChatGPT screenshots (≥3 screens from intent), live evals, demo video, defence video, required-reading paragraph, and reflection are pending.
+> **Deployment status:** Live at `https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp` (Worker `learn-mcp-step-21`, Neon `inventory` schema, KV `7cd40100130d4f4eb54e5096330533a6`, shared D1 `learn-mcp-step-13-auth`, Stripe test-mode webhook `we_1Ul1J2FIGbhH8ZufD3qviEZa`). Two sample companies are seeded (`Stockroom Karachi` with `hardware` and `Personal` with `grocery`). Verified live in **claude.ai** across **4 screens chosen from intent** (`claude.png` dashboard, `claude-2.png` stock table, `claude-3.png` reorder form, `claude-5.png` my-plan) plus **multi-turn Durable Object PO draft** (`claude-4.png`). Remaining before tagging `step-21-done`: ChatGPT screenshots, demo video, defence video, required-reading paragraph, and 3 reflection lines.
 
 # Step 21: Capstone — Stockroom Inventory
 
@@ -107,7 +107,7 @@ flowchart LR
 ### 25-prompt evaluation
 - Prompt set: [`evals/prompts.json`](evals/prompts.json) (25 staff & manager prompts across all core tools, PO drafts, billing, and all 5 widgets)
 - Automated runner: `npm run evals` ([`evals/run.ts`](evals/run.ts))
-- Manual cross-client sheet: [`evals/manual.md`](evals/manual.md) — **pending live deployment & testing in claude.ai, Claude Desktop, and ChatGPT.**
+- Manual cross-client sheet: [`evals/manual.md`](evals/manual.md) — **6 core prompts verified live in claude.ai** (`show_inventory_dashboard`, `list_stock`, `open_reorder_form`, `add_to_po_draft`, `view_po_draft`, `get_my_plan`; screenshots `claude.png`–`claude-5.png`); remaining prompts & ChatGPT pass pending.
 
 ## Cloud setup for a new deployment / client
 
