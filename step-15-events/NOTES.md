@@ -142,7 +142,7 @@ The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and a
 ## Client support, checked 10 December 2026
 
 - **Claude (web): works via fallback.** Claude web does not support native MCP event subscriptions yet, so events were verified via `list_recent_events`. After setting `sales_threshold` to `1000 PKR` and recording `NEW-00001` (`37,000 PKR`), both `order.created` and `sales.threshold_reached` appeared; recording a second identical order (`NEW-00002`) emitted a second `order.created` with no duplicate `sales.threshold_reached`, and `get_sales_summary` charted December's `74,000 PKR` across both orders. Screenshots: `claude.png` to `claude-4.png`.
-- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 15 is deferred until that client issue is investigated at the end, so there is no `chatgpt.png` for this step.
+- **ChatGPT (custom MCP server): works via fallback + widget (verified 10 December 2026).** `list_recent_events` returned all 3 events (`NEW-00002`, single deduplicated `sales.threshold_reached`, and `NEW-00001` — `chatgpt.png`), and `get_sales_summary` rendered the `Revenue by month (PKR)` MCP App widget (`74,000 PKR` from 2 orders, 10 units — `chatgpt-2.png`).
 
 ## Reflection
 
