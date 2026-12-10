@@ -21,7 +21,7 @@ The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and a
 ## Client support, checked 10 December 2026
 
 - **Claude (web): works.** Connected with both `sales` and `sales:write` scopes. `list_orders` returned the five newest orders (`claude.png`), `update_company_settings` triggered the HMAC-sealed confirmation guard before updating `sales_threshold` to `2000` (`claude-2.png`), a malformed report ID was rejected early by strict Zod schema validation (`claude-3.png`), unauthenticated and invalid Bearer requests returned HTTP `401`, and `public.audit_log` in Neon recorded `list_orders` (`ok`) and `update_company_settings` (`confirmation_asked`, then `ok`) with no arguments or secrets.
-- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 16 is deferred until that client issue is investigated at the end, so there is no `chatgpt.png` for this step.
+- **ChatGPT (custom MCP server): works (verified 10 December 2026).** Connected with OAuth (`sales` + `sales:write`), rendered the `Orders` widget (`chatgpt.png`), stopped at the two-call HMAC confirmation guard before updating `sales_threshold` to `2500` after approval (`chatgpt-2.png`), and rejected a malformed report ID (`not-a-valid-id`) as an invalid UUID (`chatgpt-3.png`).
 
 ## Reflection
 
