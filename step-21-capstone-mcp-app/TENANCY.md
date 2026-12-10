@@ -2,7 +2,7 @@
 
 ## Isolation model decision
 
-Stockroom Inventory uses **shared tables with forced row-level security (RLS)** in one Neon Postgres database (`public.suppliers`, `products`, `supplier_products`, `purchase_orders`, `purchase_order_lines`, `stock_movements`, `company_settings`, `audit_log`, `company_plans`, `stripe_refs`, `stripe_events`).
+Stockroom Inventory uses **shared tables with forced row-level security (RLS)** in a dedicated `inventory` schema inside Neon Postgres (`inventory.suppliers`, `products`, `supplier_products`, `purchase_orders`, `purchase_order_lines`, `stock_movements`, `company_settings`, `audit_log`, `company_plans`, `stripe_refs`, `stripe_events`).
 
 Why shared tables with forced RLS (and why dedicated enterprise databases were left out):
 
@@ -22,7 +22,7 @@ Why shared tables with forced RLS (and why dedicated enterprise databases were l
 | Layer | Enforcement |
 | - | - |
 | `/mcp` gate (`src/index.ts`) | Reads `sub` and `org_id` from verified JWT; calls `resolveTenant(env, userId, orgId)` against D1 on every request to confirm current membership and role |
-| Postgres (`src/db.ts`) | `forTenant()` opens a transaction, executes `SELECT set_config('app.tenant_id', $1, true)`, and runs parameterized queries as `stockroom_app` |
+| Postgres (`src/db.ts`) | `forTenant()` opens a transaction, executes `SET LOCAL search_path = inventory` and `SELECT set_config('app.tenant_id', $1, true)`, and runs parameterized queries as `stockroom_app` |
 | KV settings cache (`src/settings.ts`) | Keyed strictly via `tenantKey(ctx, "settings")` → `org:<orgId>:settings` (5-minute TTL, deleted on write) |
 | User Durable Object (`src/tenant/user-state.ts`) | Named `org:<orgId>:user:<userId>` — isolates PO drafts, rate-limit buckets, and single-use confirmation nonces per person per company |
 | Billing Durable Object (`src/tenant/billing.ts`) | Named `org:<orgId>` — isolates monthly unit counters per company |

@@ -1,6 +1,6 @@
 Live MCP URL: https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp
 
-> **Deployment status:** Code, 5 React widgets, 101 automated tests (normal + RLS bypass), static architecture checks, 25-prompt eval suite, CI workflow, and handover documentation are complete and passing locally. Cloud deployment (`learn-mcp-step-21`), live Claude/ChatGPT screenshots, demo video, defence video, required-reading paragraph, and final reflection are pending.
+> **Deployment status:** Live at `https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp` (Worker `learn-mcp-step-21`, Neon `inventory` schema, KV `7cd40100130d4f4eb54e5096330533a6`, shared D1 `learn-mcp-step-13-auth`, Stripe test-mode webhook `we_1Ul1J2FIGbhH8ZufD3qviEZa`). Two sample companies are seeded (`Stockroom Karachi` with `hardware` and `Personal` with `grocery`). Live Claude/ChatGPT screenshots (≥3 screens from intent), live evals, demo video, defence video, required-reading paragraph, and reflection are pending.
 
 # Step 21: Capstone — Stockroom Inventory
 
@@ -46,7 +46,7 @@ flowchart LR
   Pages --> D1
 ```
 
-**Tenant boundary:** Every request resolves `(userId, orgId, role)` fresh from the verified JWT + D1 `member` table. No tool accepts a company or user ID (`scripts/check-architecture.sh` R7). Postgres queries run through `forTenant()` with `set_config('app.tenant_id', orgId, true)` under forced RLS (`stockroom_app` has `NOBYPASSRLS`); KV keys and Durable Object names are constructed exclusively in `src/tenant/` under `org:<orgId>`.
+**Tenant boundary:** Every request resolves `(userId, orgId, role)` fresh from the verified JWT + D1 `member` table. No tool accepts a company or user ID (`scripts/check-architecture.sh` R7). Postgres queries run through `forTenant()` with `SET LOCAL search_path = inventory` and `set_config('app.tenant_id', orgId, true)` under forced RLS (`stockroom_app` has `NOBYPASSRLS`) — isolating Stockroom Inventory cleanly from Steps 05–20 (`public` schema) while sharing the free-plan Hyperdrive config; KV keys and Durable Object names are constructed exclusively in `src/tenant/` under `org:<orgId>`.
 
 **Graceful fallbacks:**
 - **Clients without MCP App widgets:** Every screen-linked tool (`list_stock`, `open_reorder_form`, `get_purchase_order`, `show_inventory_dashboard`, `get_my_plan`) returns complete plain text + `structuredContent`. `suggest_reorders` + `create_purchase_order` cover reordering without `reorder-form`.
@@ -138,7 +138,7 @@ npm run db:neon:seed -- grocery <orgIdB>
 
 ## Known limits and fallbacks
 
-- **Cloudflare free-plan quotas:** Free accounts cap at 10 Hyperdrive configs and 10 D1 databases. Because Stockroom Inventory has its own Postgres schema, deploy it with its own Neon database/Hyperdrive config (or free an unused slot / use a dedicated account).
+- **Cloudflare free-plan quotas:** Free accounts cap at 10 Hyperdrive configs and 10 D1 databases (already occupied by Steps 04–13). To keep Steps 01–20 running untouched on the same account, Stockroom Inventory isolates all its Postgres tables and migration tracking into a dedicated `inventory` schema (`SET LOCAL search_path = inventory` per transaction in `src/db.ts`) over the shared Hyperdrive config (`949a6703f7344183ab46026a48336c75`) and reuses `learn-mcp-step-13-auth` D1 with `stock`/`stock:write` scopes enabled alongside `sales`/`sales:write`.
 - **Operator email verification:** Invitations require the recipient's email to be verified in D1 manually (`TENANCY.md`) because no email sender is wired in v1.
 - **Full-delivery receiving only:** `receive_delivery` marks an approved PO received in full; use `record_stock_movement` for partial deliveries.
 - **Client extension support:** All screens degrade to full text + `structuredContent`, and all confirmations/payments degrade cleanly when elicitation is absent.

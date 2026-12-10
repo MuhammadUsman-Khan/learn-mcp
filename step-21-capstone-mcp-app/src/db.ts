@@ -54,6 +54,7 @@ async function transaction<T>(
     await client.connect();
     await client.query(mode === "read" ? "BEGIN READ ONLY" : "BEGIN");
     await client.query("SET LOCAL statement_timeout = '10s'");
+    await client.query("SET LOCAL search_path = inventory");
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [orgId]);
     const result = await work(async (sql, params) => (await client.query(sql, params)).rows);
     await client.query("COMMIT");
@@ -77,6 +78,7 @@ export async function companyOfStripeRef(connectionString: string, ref: string):
     await client.connect();
     await client.query("BEGIN READ ONLY");
     await client.query("SET LOCAL statement_timeout = '10s'");
+    await client.query("SET LOCAL search_path = inventory");
     await client.query("SELECT set_config('app.stripe_ref', $1, true)", [ref]);
     const { rows } = await client.query<{ org_id: string }>("SELECT org_id FROM stripe_refs WHERE ref = $1", [ref]);
     await client.query("COMMIT");

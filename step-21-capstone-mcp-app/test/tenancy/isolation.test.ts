@@ -169,7 +169,7 @@ describe("the database itself", () => {
   it("has row-level security forced on every business table, and the connector role is not a superuser", async () => {
     const unforced = await sql(
       `SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-       WHERE n.nspname = 'public' AND c.relkind = 'r' AND NOT c.relforcerowsecurity
+       WHERE n.nspname = 'inventory' AND c.relkind = 'r' AND NOT c.relforcerowsecurity
          AND c.relname NOT IN ('plans', 'schema_migrations')`,
     );
     expect(unforced).toEqual([]);

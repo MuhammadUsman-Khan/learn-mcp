@@ -15,6 +15,7 @@ export async function withClient<T>(connectionString: string, work: (client: Cli
   client.on("error", (error) => console.error("test database connection:", error.message));
   await client.connect();
   try {
+    await client.query("SET search_path = inventory");
     return await work(client);
   } finally {
     await client.end();

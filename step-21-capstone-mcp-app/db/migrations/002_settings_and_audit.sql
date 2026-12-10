@@ -1,5 +1,5 @@
 -- Per-company settings and the audit log.
-CREATE TABLE public.company_settings (
+CREATE TABLE inventory.company_settings (
   org_id             text PRIMARY KEY CHECK (org_id <> ''),
   currency           text NOT NULL DEFAULT 'USD' CHECK (currency ~ '^[A-Z]{3}$'),
   -- The maximum purchase order total a staff member may approve on their own
@@ -8,18 +8,18 @@ CREATE TABLE public.company_settings (
   updated_by         text NOT NULL,
   updated_at         timestamptz NOT NULL DEFAULT now()
 );
-ALTER TABLE public.company_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.company_settings FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON public.company_settings
+ALTER TABLE inventory.company_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE inventory.company_settings FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON inventory.company_settings
   USING (org_id = current_setting('app.tenant_id', true))
   WITH CHECK (org_id = current_setting('app.tenant_id', true));
-GRANT SELECT, INSERT, UPDATE ON public.company_settings TO stockroom_app;
-REVOKE TRUNCATE ON public.company_settings FROM PUBLIC, stockroom_app, CURRENT_USER;
+GRANT SELECT, INSERT, UPDATE ON inventory.company_settings TO stockroom_app;
+REVOKE TRUNCATE ON inventory.company_settings FROM PUBLIC, stockroom_app, CURRENT_USER;
 
 -- Who called which tool, when, and how it ended. No arguments and no results, so
 -- no secrets and no business data. The server may add and read rows, never change
 -- or remove them.
-CREATE TABLE public.audit_log (
+CREATE TABLE inventory.audit_log (
   org_id      text        NOT NULL CHECK (org_id <> ''),
   audit_id    uuid        NOT NULL DEFAULT gen_random_uuid(),
   user_id     text        NOT NULL CHECK (user_id <> ''),
@@ -30,11 +30,11 @@ CREATE TABLE public.audit_log (
   at          timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (org_id, audit_id)
 );
-CREATE INDEX audit_log_at ON public.audit_log (org_id, at DESC);
-ALTER TABLE public.audit_log ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.audit_log FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON public.audit_log
+CREATE INDEX audit_log_at ON inventory.audit_log (org_id, at DESC);
+ALTER TABLE inventory.audit_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE inventory.audit_log FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON inventory.audit_log
   USING (org_id = current_setting('app.tenant_id', true))
   WITH CHECK (org_id = current_setting('app.tenant_id', true));
-GRANT SELECT, INSERT ON public.audit_log TO stockroom_app;
-REVOKE UPDATE, DELETE, TRUNCATE ON public.audit_log FROM PUBLIC, stockroom_app;
+GRANT SELECT, INSERT ON inventory.audit_log TO stockroom_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON inventory.audit_log FROM PUBLIC, stockroom_app;

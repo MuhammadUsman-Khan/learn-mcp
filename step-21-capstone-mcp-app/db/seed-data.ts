@@ -55,6 +55,7 @@ export async function seedInventory(client: Client, dataset: Dataset, orgId: str
   const { suppliers, products } = DATA[dataset];
   await client.query("BEGIN");
   try {
+    await client.query("SET LOCAL search_path = inventory");
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [orgId]);
     const existing = await client.query("SELECT 1 FROM suppliers WHERE org_id = $1 LIMIT 1", [orgId]);
     if (existing.rowCount) throw new Error(`Company ${orgId} already has inventory data. Nothing was changed.`);

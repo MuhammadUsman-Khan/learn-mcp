@@ -1,12 +1,12 @@
 # Observability: where to look when something breaks
 
-Everything is in the Cloudflare dashboard under **Workers & Pages** → `learn-mcp-step-21` (staging: `learn-mcp-step-21-staging`), plus `public.audit_log` in Neon.
+Everything is in the Cloudflare dashboard under **Workers & Pages** → `learn-mcp-step-21` (staging: `learn-mcp-step-21-staging`), plus `inventory.audit_log` in Neon.
 
 ## What is recorded
 
 - **Structured tool log (`event: "tool_call"`):** emitted on every tool invocation with `org` (`org:<orgId>`), `userId`, `requestId`, `tool`, `outcome`, `errorType`, and `ms`. Never logs tool arguments, results, emails, Stripe keys, or bearer tokens.
 - **Structured webhook log (`event: "stripe_webhook"`):** emitted on signed Stripe webhook deliveries with `org`, `type`, and `outcome` (`applied`, `duplicate`, `stale`, `ignored`, `error`).
-- **Append-only audit table (`public.audit_log` in Neon):** stores `org_id`, `user_id`, `request_id`, `tool`, `outcome`, `duration_ms`, and `at` under forced RLS. Survives Worker log retention and cannot be updated or deleted by `stockroom_app`.
+- **Append-only audit table (`inventory.audit_log` in Neon):** stores `org_id`, `user_id`, `request_id`, `tool`, `outcome`, `duration_ms`, and `at` under forced RLS. Survives Worker log retention and cannot be updated or deleted by `stockroom_app`.
 - **Distributed traces (`wrangler.jsonc` `observability.traces`):** Cloudflare's automatic spans (HTTP invocation, `fetch`, D1, KV, `UserState` DO, `CompanyUsage` DO) plus custom spans `tool <name>` and `db.transaction`.
 
 `outcome` values: `ok`, `confirmation_asked`, `refused`, `rate_limited`, `error`.
@@ -22,7 +22,7 @@ Everything is in the Cloudflare dashboard under **Workers & Pages** → `learn-m
 | Trace one slow or failing call end to end | Search `requestId` and inspect the trace waterfall (`tool <name>` → `db.transaction` / DO / KV) |
 | Why did a write say "database unavailable"? | Look for `database error:` with the same `requestId` and inspect the SQLSTATE code |
 | Did a Stripe upgrade apply? | Filter logs on `event = stripe_webhook` and check `outcome` (`applied` vs `duplicate`/`stale`/`ignored`) |
-| Who ran which tools last week? | Query `public.audit_log` in Neon with `set_config('app.tenant_id', '<orgId>', true)` |
+| Who ran which tools last week? | Query `inventory.audit_log` in Neon with `set_config('app.tenant_id', '<orgId>', true)` |
 
 For live tailing during debugging:
 

@@ -70,7 +70,7 @@ Run in the Neon SQL editor as owner (forced RLS requires setting `app.tenant_id`
 BEGIN;
 SELECT set_config('app.tenant_id', '<orgId>', true);
 SELECT at, user_id, tool, outcome, duration_ms
-FROM public.audit_log
+FROM inventory.audit_log
 ORDER BY at DESC
 LIMIT 50;
 COMMIT;
