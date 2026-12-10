@@ -35,7 +35,7 @@ The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and a
 
 - **CI (GitHub Actions):** Passed (`step-17` run `48387894428` on commit `a32bf63`: `completed / success`), running tests, cross-tenant suite, and `check:architecture`.
 - **Claude (web): works.** Ran `get_sales_summary` (`claude.png`), November 2026 revenue (`PKR 464,310` from `11` orders, `claude-2.png`), and `search_sales_policy` (`claude-3.png`, correctly declining to guess with no policy documents loaded for this org). Captured a full Cloudflare Workers Trace (`trace.png`, trace `e5485dbdb52941488487d3ad1b8151d1`) showing D1 membership check, `db.transaction`, `tool search_sales_policy`, and Durable Object `takeRead` spans.
-- **Evals & ChatGPT:** The paid Claude API eval script (`npm run evals`) has not been run (no API credits), and the full 30-prompt manual pass in `evals/manual.md` plus ChatGPT testing are deferred; no `chatgpt.png` yet.
+- **ChatGPT (custom MCP server): works (verified 10 December 2026).** Connected via OAuth, rendered the `Revenue by month (PKR)` MCP App widget (`5,494,140 PKR` from `135` orders, `1,798` units — `chatgpt.png`), and reported November 2026 revenue (`PKR 464,310` from `11` orders, `147` units — `chatgpt-2.png`). The paid Claude API eval script (`npm run evals`) has not been run (no API credits).
 
 ## Reflection
 
