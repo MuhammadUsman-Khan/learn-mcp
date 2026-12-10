@@ -55,7 +55,17 @@ Neon branch `step-20` from `step-19` for each database, then `npm run db:migrate
 
 The free Cloudflare plan allows 10 Hyperdrive configs, 10 D1 databases, and 5 cron triggers per account, and all of those were in use by steps 4 to 19. Both database bindings in `wrangler.jsonc` reuse step 11's shared Hyperdrive config (`learn-mcp-step-11-shared`) with the backwards-compatible migration `017_billing.sql` applied to step 11's shared Neon branch, `DB` reuses step 13's auth D1 database (`learn-mcp-step-13-auth`) with the shared `BETTER_AUTH_SECRET` and a distinct random `CONFIRMATION_KEY`, and `triggers.crons` is empty (`[]`) so steps 15 to 19 keep their crons. The settings KV namespace (`learn-mcp-step-20-settings`), both SQLite Durable Object classes (`UserState`, `CompanyUsage`), all four queues (`learn-mcp-step-20-order-imports`, `-dlq`, `learn-mcp-step-20-events`, `-dlq`), and the Workflow (`learn-mcp-step-20-sales-report`) are this step's own.
 
+## Client support and verification, checked 10 December 2026
+
+- **CI (GitHub Actions):** Passed (`step-20` run `48394100345` on commit `21f17fc`: `completed / success`).
+- **Claude (web) + Stripe Test Mode: works.** Verified Free plan (`0 of 1000`, `claude.png`), 30% usage confirmation (`300 of 1,000` for 2026 report, `claude-2.png`), monthly limit refusal (`915 of 1,000` used, `300` needed, `claude-limit.png`), progress bar at `917 of 1000` (`claude-usage.png`), Stripe test-mode Checkout payment (`4242...`) + signed webhook updating `company_plans`, and `get_my_plan` showing **Pro plan** (`917 of 20000 units used, 19083 left`, `claude-pro.png`).
+- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 20 is deferred, so there is no `chatgpt.png` yet.
+
 ## Reflection
+
+- What I learned: I learned how a per-company Durable Object meters monthly tool usage against a plan table, refuses work past the cap, and upgrades the company automatically only after a verified Stripe webhook arrives.
+- What was hard and how I got past it: Copying the Stripe Product IDs (`prod_...`) instead of the recurring Price IDs (`price_...`) at first was confusing, so we resolved the active monthly Price IDs via Stripe's test API and verified the unsigned webhook returned `400` before testing Checkout.
+- What I will learn next on my own: I want to learn how the `stripe_refs` webhook-lookup RLS policy maps a Stripe event back to the right company without exposing any other tenant's billing rows.
 
 
 
