@@ -1,6 +1,6 @@
 Live MCP URL: https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp
 
-> **Deployment status:** Live at `https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp` (Worker `learn-mcp-step-21`, Neon `inventory` schema, KV `7cd40100130d4f4eb54e5096330533a6`, shared D1 `learn-mcp-step-13-auth`, Stripe test-mode webhook `we_1Ul1J2FIGbhH8ZufD3qviEZa`). Two sample companies are seeded (`Stockroom Karachi` with `hardware` and `Personal` with `grocery`). Verified live in **claude.ai** (`claude.png`–`claude-5.png`) and **ChatGPT** (`chatgpt.png`–`chatgpt-5.png`) across **all 5 MCP App screens** (`dashboard`, `stock-table`, `reorder-form`, `my-plan`, `po-card`), including cross-client Durable Object draft handoff (draft created in Claude submitted in ChatGPT as `PO-1001`, \$270.00 USD). Remaining before tagging `step-21-done`: demo video, defence video, required-reading paragraph, and 3 reflection lines.
+> **Deployment status:** Live at `https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp` (Worker `learn-mcp-step-21`, Neon `inventory` schema, KV `7cd40100130d4f4eb54e5096330533a6`, shared D1 `learn-mcp-step-13-auth`, Stripe test-mode webhook `we_1Ul1J2FIGbhH8ZufD3qviEZa`). Two sample companies are seeded (`Stockroom Karachi` with `hardware` and `Personal` with `grocery`). Verified live in **claude.ai** (`claude.png`–`claude-5.png`) and **ChatGPT** (`chatgpt.png`–`chatgpt-5.png`) across **all 5 MCP App screens** (`dashboard`, `stock-table`, `reorder-form`, `my-plan`, `po-card`), including cross-client Durable Object draft handoff (draft created in Claude submitted in ChatGPT as `PO-1001`, $270.00 USD). Remaining before tagging `step-21-done`: demo video and defence video links.
 
 # Step 21: Capstone — Stockroom Inventory
 
@@ -166,10 +166,10 @@ Full breakdown is in [`CLIENT.md`](CLIENT.md).
 
 ## Required reading: Sell the work, not the software
 
-_Pending — after reading [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/) and the three pages after it, write one short paragraph in your own words saying which service you would sell first, to whom, and at what price per result._
+After reading [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/) and the three pages after it, the first service I would sell is a done-for-you **Weekly Stock & Reorder Pack** for small wholesale hardware and grocery distributors (5–25 staff) in Pakistan and the GCC who still track inventory in spreadsheets and WhatsApp. Using my Stockroom Inventory MCP app, I would audit their weekly stock movements, flag out-of-stock and low items, prepare ready-to-approve supplier purchase orders, and send a human-checked weekly stock health brief directly to the owner—priced at **$40 per completed weekly stock-and-reorder cycle** (or **$150/month for 4 weekly cycles**), so the owner pays for avoided stockouts and finished purchase orders rather than another software tool to learn.
 
 ## Reflection
 
-- **What I learned:** _pending (fill in your own words before tagging `step-21-done`)_
-- **What was hard and how I got past it:** _pending_
-- **What I will learn next on my own:** _pending_
+- **What I learned:** I learned how to design a complete multi-tenant MCP app from a client brief by keeping only the core stack plus two justified extras (Durable Object drafts and Stripe billing) instead of adding unnecessary technologies.
+- **What was hard and how I got past it:** Hitting Cloudflare's free-plan limits for Hyperdrive and D1 meant Step 21 couldn't get its own database connection without breaking earlier steps, so we isolated Step 21 into a dedicated `inventory` Postgres schema with transaction-local `search_path`, and we also cleared old ChatGPT plugins so all 5 widgets worked in both Claude and ChatGPT.
+- **What I will learn next on my own:** I want to test Stockroom Inventory with a real local distributor to validate their actual reorder workflow and record real client acceptance tests.
