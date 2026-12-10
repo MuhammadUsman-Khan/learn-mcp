@@ -59,7 +59,7 @@ The free Cloudflare plan allows 10 Hyperdrive configs, 10 D1 databases, and 5 cr
 
 - **CI (GitHub Actions):** Passed (`step-20` run `48394100345` on commit `21f17fc`: `completed / success`).
 - **Claude (web) + Stripe Test Mode: works.** Verified Free plan (`0 of 1000`, `claude.png`), 30% usage confirmation (`300 of 1,000` for 2026 report, `claude-2.png`), monthly limit refusal (`915 of 1,000` used, `300` needed, `claude-limit.png`), progress bar at `917 of 1000` (`claude-usage.png`), Stripe test-mode Checkout payment (`4242...`) + signed webhook updating `company_plans`, and `get_my_plan` showing **Pro plan** (`917 of 20000 units used, 19083 left`, `claude-pro.png`).
-- **ChatGPT: deferred / not tested yet.** ChatGPT failed to expose connector actions from step 10 onward despite sign-in succeeding; ChatGPT testing for step 20 is deferred, so there is no `chatgpt.png` yet.
+- **ChatGPT (custom MCP server): works (verified 10 December 2026).** Connected via OAuth to `Stockroom Karachi`, rendered the `my-plan` MCP App widget showing the active **Pro plan** (`917 of 20000 units used, 19083 left`, Team upgrade option, `Upgrade on Stripe` button — `chatgpt.png`) alongside the `Revenue by month (PKR)` chart widget (`chatgpt-2.png`).
 
 ## Reflection
 
