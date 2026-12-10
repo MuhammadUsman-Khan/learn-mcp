@@ -48,7 +48,7 @@ check R2 "only src/db.ts opens a transaction or sets the tenant" \
   "set_config|app\.tenant_id|new (Client|Pool)\(|['\"\`](BEGIN|COMMIT|ROLLBACK)\b" \
   '^src/db\.ts$' src widgets
 check R3 "only src/tenant reaches a Durable Object by name" \
-  "USER_STATE|getByName|idFromName|idFromString" \
+  "USER_STATE|COMPANY_USAGE|getByName|idFromName|idFromString" \
   '^src/tenant/' src widgets
 check R4a "only src/tenant spells a tenant key" \
   "['\"\`]org:\\\$|\[['\"]org['\"]," \

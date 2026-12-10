@@ -38,6 +38,7 @@ beforeAll(async () => {
   // Each company has an order of its own, and a note only it wrote.
   await call(acme.tokens, "create_purchase_order", { supplier: "Lahore Fasteners", lines: [{ sku: "HW-001", quantity: 50 }], note: "acme-only-note" });
   await call(gamma.tokens, "create_purchase_order", { supplier: "Sindh Dairy Farms", lines: [{ sku: "GR-103", quantity: 120 }], note: "gamma-only-note" });
+  await call(acme.tokens, "update_company_settings", { currency: "USD", approval_limit: 0 });
   await call(gamma.tokens, "update_company_settings", { currency: "EUR", approval_limit: 999 });
 });
 

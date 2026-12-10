@@ -1,6 +1,6 @@
-// npm run db:hyperdrive                               one config per database
-// npm run db:hyperdrive -- --binding HYPERDRIVE_ENT1  just one
-// npm run db:hyperdrive -- --staging                  staging's own (names end in -staging)
+// npm run db:hyperdrive                             creates the HYPERDRIVE config
+// npm run db:hyperdrive -- --binding HYPERDRIVE     explicit binding name
+// npm run db:hyperdrive -- --staging                staging's own (name ends in -staging)
 //
 // Creates the Hyperdrive configs for the connector role, with query caching off,
 // reading the connection strings from .env.app so they never reach your shell

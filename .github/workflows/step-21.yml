@@ -1,0 +1,102 @@
+# Step 21 (Capstone: Stockroom Inventory): every push runs the architecture
+# check, typecheck and full test suite (normal + RLS bypass). A push to main
+# also deploys staging, runs staging isolation + tool evals, and waits for a
+# human approval on the production environment when STEP21_DEPLOY is "true".
+name: step-21
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_PG_URL: postgresql://postgres:ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: bash scripts/check-architecture.sh
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STEP21_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency: step-21-staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate:staging
+      - run: npm run deploy:staging -- --message "$GITHUB_SHA"
+
+  verify-staging:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      EVAL_MCP_URL: https://learn-mcp-step-21-staging.muhammadusman-khan.workers.dev/mcp
+      EVAL_MCP_TOKEN: ${{ secrets.EVAL_MCP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/staging-isolation.ts
+        env:
+          ISOLATION_TOKEN_B: ${{ secrets.ISOLATION_TOKEN_B }}
+          ISOLATION_SKU_A: ${{ vars.ISOLATION_SKU_A }}
+          ISOLATION_SKU_B: ${{ vars.ISOLATION_SKU_B }}
+      - run: node evals/run.ts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  production:
+    needs: verify-staging
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: step-21-production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run deploy:production -- --message "$GITHUB_SHA"

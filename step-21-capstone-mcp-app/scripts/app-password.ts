@@ -1,7 +1,7 @@
-// npm run db:app-password             every database (.env.neon, .env.neon.ent1 -> .env.app)
-// npm run db:app-password -- --dev    the dev branches -> .env, for `npm run dev`
-// npm run db:app-password -- --staging    the staging branches -> .env.app.staging
-// npm run db:app-password -- --binding HYPERDRIVE_ENT1    one database only
+// npm run db:app-password             production database (.env.neon -> .env.app)
+// npm run db:app-password -- --dev    dev branch (.env.neon.dev -> .env) for `npm run dev`
+// npm run db:app-password -- --staging    staging branch (.env.neon.staging -> .env.app.staging)
+// npm run db:app-password -- --binding HYPERDRIVE    explicit binding name
 //
 // Gives stockroom_app a new password there and writes its connection string to a
 // git-ignored file. Nothing secret is printed. A new password stops an existing

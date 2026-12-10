@@ -187,7 +187,8 @@ describe("stock movements", () => {
 
   it("never lets two sales at once take the last units", async () => {
     const replies = await Promise.all(Array.from({ length: 5 }, () => call(company.tokens, "record_stock_movement", { product: "HW-003", delta: -1, reason: "sold" })));
-    expect(replies.filter((r) => !r.isError)).toHaveLength(5);
+    // HW-003 starts with 3 units on hand, so exactly 3 of the 5 concurrent sales succeed.
+    expect(replies.filter((r) => !r.isError)).toHaveLength(3);
     const more = await Promise.all(Array.from({ length: 4 }, () => call(company.tokens, "record_stock_movement", { product: "HW-004", delta: -1, reason: "sold" })));
     // HW-004 has none on hand.
     expect(more.every((r) => r.isError)).toBe(true);

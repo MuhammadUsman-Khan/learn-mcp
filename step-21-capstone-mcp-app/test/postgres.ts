@@ -36,7 +36,7 @@ function startContainer() {
   try {
     docker("run", "-d", "--rm", "--name", name, "-e", `POSTGRES_PASSWORD=${PASSWORD}`, "-p", "127.0.0.1::5432", IMAGE);
   } catch {
-    throw new Error("The tests need Postgres with pgvector: start Docker, or set TEST_PG_URL.");
+    throw new Error("The tests need Postgres: start Docker, or set TEST_PG_URL.");
   }
   const address = docker("port", name, "5432/tcp").split("\n")[0]!;
   return {

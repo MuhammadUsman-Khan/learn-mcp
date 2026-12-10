@@ -2,8 +2,8 @@
 CREATE TABLE public.company_settings (
   org_id             text PRIMARY KEY CHECK (org_id <> ''),
   currency           text NOT NULL DEFAULT 'USD' CHECK (currency ~ '^[A-Z]{3}$'),
-  -- A purchase order worth more than this needs a manager's approval to be
-  -- approved by anyone other than its creator (0 means every order).
+  -- The maximum purchase order total a staff member may approve on their own
+  -- (0 means only managers may approve).
   approval_limit     numeric(14,2) NOT NULL DEFAULT 0 CHECK (approval_limit >= 0),
   updated_by         text NOT NULL,
   updated_at         timestamptz NOT NULL DEFAULT now()
