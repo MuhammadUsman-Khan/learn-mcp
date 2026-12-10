@@ -116,10 +116,10 @@ Also needed: the tag `step-11-done` and the form entry.
 
 The free Cloudflare plan allows 10 Hyperdrive configs, and steps 6 to 10 had already used 9. So this step creates one config (`learn-mcp-step-11-shared`) and both database bindings in `wrangler.jsonc` point at it. No company in this step uses a dedicated database, so nothing is lost here, but a later step with an enterprise company would need a second config.
 
-## Client support, checked 9 December 2026
+## Client support, checked 9–10 December 2026
 
 - **Claude (web): works.** A draft order for Al-Noor Traders was built over several messages (2 Basmati Rice, then 1 White Sugar), shown back, submitted as NEW-00001 (PKR 23,000) and then listed with the latest orders. Screenshots: `claude.png` to `claude-3.png`.
-- **ChatGPT: not working yet.** The same sign-in works, but ChatGPT says this connector's actions are not available in the chat. Steps 6 to 9 of the same server work in ChatGPT. I found one likely cause, a regex form (`p{Cc}`) in the playbook input rules that arrived in step 10, replaced it in steps 10 to 20 and redeployed, but ChatGPT still showed no tools. I do not have a confirmed cause, so there is no `chatgpt.png` for this step.
+- **ChatGPT (custom MCP server): works (verified 10 December 2026).** Clearing old finished plugins from the ChatGPT free account resolved the earlier connection block. ChatGPT built the draft for Al-Noor Traders over two messages (`chatgpt.png`, `chatgpt-2.png`), submitted it as `NEW-00002` (PKR 23,000), and displayed it in the `Orders` MCP App widget (`chatgpt-3.png`).
 
 ## Reflection
 
