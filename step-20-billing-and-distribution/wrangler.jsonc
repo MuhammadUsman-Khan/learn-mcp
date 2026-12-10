@@ -25,8 +25,8 @@
   // The two Stripe keys are secrets: STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET.
   "vars": {
     "BETTER_AUTH_URL": "https://learn-mcp-step-20.muhammadusman-khan.workers.dev",
-    "STRIPE_PRICE_PRO": "price_replace_with_pro",
-    "STRIPE_PRICE_TEAM": "price_replace_with_team",
+    "STRIPE_PRICE_PRO": "price_1Ul0P0FIGbhH8ZufD8LHqvLb",
+    "STRIPE_PRICE_TEAM": "price_1Ul0PUFIGbhH8ZufDxRSFk5y",
     "BILLING_LINKS": "on"
   },
   // Custom domain (a zone on your Cloudflare account). Uncomment, use your name,
