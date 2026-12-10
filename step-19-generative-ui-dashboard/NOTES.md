@@ -50,7 +50,7 @@ The free Cloudflare plan allows 10 Hyperdrive configs, 10 D1 databases, and 5 cr
 
 - **CI (GitHub Actions):** Passed (`step-19` run `48392637230` on commit `0285786`: `completed / success`) after fixing the workflow folder typo (`step-19-deploy-and-test` → `step-19-generative-ui-dashboard`).
 - **Claude (web): works.** `show_dashboard` rendered three intent-driven dashboard combinations inside Claude: last quarter KPI cards + monthly bar chart (`claude.png`), linear sales forecast with seasonality note (`claude-2.png`), and this quarter KPI cards + latest orders table (`claude-3.png`, `claude-4.png`).
-- **Evals & ChatGPT:** Automated `evals:dashboard` (paid Claude API), full `evals/dashboard-manual.md` pass, and ChatGPT testing are deferred; no `chatgpt.png` yet.
+- **ChatGPT (custom MCP server): works (verified 10 December 2026).** `show_dashboard` rendered all three intent-driven dashboard combinations inside ChatGPT: last quarter KPI cards + monthly/product bar charts (`chatgpt.png`), 6-month linear sales forecast with seasonality note (`chatgpt-2.png`), and this quarter's KPI cards + newest orders table (`chatgpt-3.png`). Automated `evals:dashboard` (paid Claude API) has not been run.
 
 ## Reflection
 
