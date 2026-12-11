@@ -2,7 +2,9 @@ Live MCP URL: https://learn-mcp-step-08.muhammadusman-khan.workers.dev/mcp
 
 # Step 08: Search by meaning with pgvector
 
-The step 7 server with three new tools. **The URL above works only after the setup below. Nothing has been deployed or created yet.**
+Project defence video: https://youtu.be/-s6JdFBA5z4
+
+The step 7 server with three new tools, deployed live at the URL above.
 
 | Tool | What it does |
 | --- | --- |
@@ -109,7 +111,7 @@ A has the Karachi (grocery) data, B the Lahore (stationery) data. Use a new chat
 
 `claude.png` and `chatgpt.png` in this folder, each showing a cited policy answer (with document and line) and an abstention. Better: the same discount question answered differently for A and B. Crop out email addresses and ids. Add more files if needed.
 
-Also needed for the checklist: a green `step-08` run under Actions in your fork, the project defence video link here (step 8 ends a milestone), and the tag `step-08-done`.
+Project defence video: https://youtu.be/-s6JdFBA5z4 (tagged as `step-08-done`).
 
 ## Reflection
 
