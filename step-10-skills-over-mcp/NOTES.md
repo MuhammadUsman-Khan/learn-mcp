@@ -2,7 +2,9 @@ Live MCP URL: https://learn-mcp-step-10.muhammadusman-khan.workers.dev/mcp
 
 # Step 10: Skills over MCP
 
-The step 9 server with two skills. **The URL above works only after the setup below. Nothing has been deployed or created yet.**
+Project defence video: https://youtu.be/WO2Vt8vYRWc
+
+The step 9 server with two skills, deployed live at the URL above.
 
 | Skill | Address | Content |
 | --- | --- | --- |
@@ -138,7 +140,7 @@ Client support seen (check the [matrix](https://modelcontextprotocol.io/extensio
 
 `claude.png` and `chatgpt.png` in this folder, each showing the monthly-sales-review skill and a company playbook in use (or a note on client support). Better: also one for company B with the same prompt. Crop out email addresses and ids.
 
-Also needed: the project defence video link here, the tag `step-10-done` and the form entry.
+Project defence video: https://youtu.be/WO2Vt8vYRWc (tagged as `step-10-done`).
 
 ## Client support, checked 9–10 December 2026
 
