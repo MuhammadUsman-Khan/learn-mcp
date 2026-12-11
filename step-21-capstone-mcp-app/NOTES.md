@@ -1,6 +1,9 @@
 Live MCP URL: https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp
 
-> **Deployment status:** Live at `https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp` (Worker `learn-mcp-step-21`, Neon `inventory` schema, KV `7cd40100130d4f4eb54e5096330533a6`, shared D1 `learn-mcp-step-13-auth`, Stripe test-mode webhook `we_1Ul1J2FIGbhH8ZufD3qviEZa`). Two sample companies are seeded (`Stockroom Karachi` with `hardware` and `Personal` with `grocery`). Verified live in **claude.ai** (`claude.png`–`claude-5.png`) and **ChatGPT** (`chatgpt.png`–`chatgpt-5.png`) across **all 5 MCP App screens** (`dashboard`, `stock-table`, `reorder-form`, `my-plan`, `po-card`), including cross-client Durable Object draft handoff (draft created in Claude submitted in ChatGPT as `PO-1001`, $270.00 USD). Remaining before tagging `step-21-done`: demo video and defence video links.
+> **Deployment status:** Live at `https://learn-mcp-step-21.muhammadusman-khan.workers.dev/mcp` (Worker `learn-mcp-step-21`, Neon `inventory` schema, KV `7cd40100130d4f4eb54e5096330533a6`, shared D1 `learn-mcp-step-13-auth`, Stripe test-mode webhook `we_1Ul1J2FIGbhH8ZufD3qviEZa`). Two sample companies are seeded (`Stockroom Karachi` with `hardware` and `Personal` with `grocery`). Verified live in **claude.ai** (`claude.png`–`claude-5.png`) and **ChatGPT** (`chatgpt.png`–`chatgpt-5.png`) across **all 5 MCP App screens** (`dashboard`, `stock-table`, `reorder-form`, `my-plan`, `po-card`), including cross-client Durable Object draft handoff (draft created in Claude submitted in ChatGPT as `PO-1001`, $270.00 USD).
+>
+> **Demo video (up to 3 minutes):** https://youtu.be/93OOnqBtci4
+> **Project defence video (up to 10 minutes):** https://youtu.be/MoxgFhfVUWo
 
 # Step 21: Capstone — Stockroom Inventory
 
@@ -161,8 +164,8 @@ Full breakdown is in [`CLIENT.md`](CLIENT.md).
 
 ## Videos
 
-- **Demo video (up to 3 minutes):** _pending recording_
-- **Project defence video (up to 10 minutes):** _pending recording_
+- **Demo video (up to 3 minutes):** https://youtu.be/93OOnqBtci4
+- **Project defence video (up to 10 minutes):** https://youtu.be/MoxgFhfVUWo
 
 ## Required reading: Sell the work, not the software
 
