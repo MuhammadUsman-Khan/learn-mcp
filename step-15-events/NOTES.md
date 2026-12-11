@@ -2,6 +2,8 @@ Live MCP URL: https://learn-mcp-step-15.muhammadusman-khan.workers.dev/mcp
 
 # Step 15: Events
 
+Project defence video: https://youtu.be/8QoxV28i70o
+
 The step 14 server with two events (`order.created`, `sales.threshold_reached`) and the `list_recent_events` fallback tool.
 
 ## Client support
@@ -133,7 +135,7 @@ Connect the URL above in Claude and in ChatGPT, signed in as A. One message at a
 - `chatgpt.png`: an event delivered to ChatGPT if your account can subscribe, otherwise the `list_recent_events` answer with the same note.
 - Crop out email addresses and IDs.
 
-Also needed: the project defence video link here (step 15 ends a milestone), the tag `step-15-done` and the form entry.
+Project defence video: https://youtu.be/8QoxV28i70o (tagged as `step-15-done`).
 
 ## Deployment note
 
