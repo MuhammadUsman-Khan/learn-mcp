@@ -4,7 +4,7 @@ Live MCP URL: https://learn-mcp-step-04.muhammadusman-khan.workers.dev/mcp
 
 The notes server from step 3, now behind sign-in. The URL above works only after the resources are created and the Worker is deployed.
 
-Project defence video: (add the link here)
+Project defence video: https://youtu.be/NQJP9KLKDNk
 
 - Every user belongs to a company with the role `member` or `admin`. A first sign-in creates a personal company.
 - Notes are in KV under `org:<orgId>:user:<userId>:note:<noteId>`. Each person sees only their own.
