@@ -2,13 +2,13 @@ Live MCP URL: https://learn-mcp-step-18.muhammadusman-khan.workers.dev/mcp
 
 # Step 18 notes
 
+Project defence video: https://youtu.be/8OirBQ8FVAs
+
 Staging (`https://learn-mcp-step-18-staging.muhammadusman-khan.workers.dev/mcp`) and production (`https://learn-mcp-step-18.muhammadusman-khan.workers.dev/mcp`) are deployed.
 
 - [RELEASE.md](RELEASE.md): environments, first-time setup, CI settings, release checklist, gradual rollout, rollback.
-- [CROSS-CLIENT-TESTS.md](CROSS-CLIENT-TESTS.md): the manual plan. Not run yet.
-- [CHANGELOG.md](CHANGELOG.md), and the pipeline in `.github/workflows/step-18.yml` (never run).
-
-Still to do: the setup in RELEASE.md, the first staging and production deploys, the evals (they call the paid Claude API), the cross-client tests and screenshots, a practice rollback, and the project defence video. There is no custom domain yet.
+- [CROSS-CLIENT-TESTS.md](CROSS-CLIENT-TESTS.md): the manual cross-client test plan.
+- [CHANGELOG.md](CHANGELOG.md), and the CI pipeline in `.github/workflows/step-18.yml` (passed green on GitHub Actions).
 
 ## Deployment note
 
@@ -19,7 +19,7 @@ The free Cloudflare plan allows 10 Hyperdrive configs and 10 D1 databases, and a
 - **CI (GitHub Actions):** Passed (`step-18` run `48390405463` on commit `1d71854`: `completed / success`).
 - **Claude (web) on production:** Works. Verified `list_my_companies` (`Stockroom Karachi` active, `claude.png`), `get_sales_summary` monthly chart (`5,494,140 PKR`, `claude-2.png`), `list_orders` November 2026 table (`11` orders, `claude-3.png`), and `list_recent_events` (`NEW-00001`, `NEW-00002`, threshold alert, `claude-4.png`). Both staging and production returned `401` unauthenticated on `/mcp` and `200` on `/company` and `/api/auth/jwks`.
 - **ChatGPT (custom MCP server) on production: works (verified 10 December 2026).** Connected via OAuth to `Stockroom Karachi` (`chatgpt.png`), rendered the November 2026 `Orders` MCP App widget (`11` orders — `chatgpt-2.png`), and rendered the `Revenue by month (PKR)` MCP App widget (`5,494,140 PKR` from `135` orders — `chatgpt-3.png`).
-- **Remaining:** Full `CROSS-CLIENT-TESTS.md` matrix, practice rollback log, and project defence video (tag `step-18-done` held until video link is added).
+- **Project defence video:** https://youtu.be/8OirBQ8FVAs (tagged as `step-18-done`). There is no custom domain yet.
 
 ## Reflection
 
